@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Smart Agriculture Support System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #0f3d2e;
+            --primary-green-2: #14523c;
+            --light-green: #22a06b;
+            --accent-green: #d1f0dd;
+            --text-dark: #1a2b23;
+            --text-mid: #4a5a52;
+            --text-light: #8b9a93;
+            --white: #ffffff;
+            --bg-light: #f5f7f6;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 46, 0.06);
+            --shadow-md: 0 10px 30px rgba(15, 61, 46, 0.12);
+            --shadow-lg: 0 20px 60px rgba(15, 61, 46, 0.18);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background: var(--bg-light); color: var(--text-dark); overflow-x: hidden; }
+
+        /* ============ NAVBAR ============ */
+        .navbar {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 48px);
+            max-width: 1280px;
+            padding: 12px 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(15, 61, 46, 0.75);
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+            transition: 0.3s;
+        }
+        .navbar.scrolled {
+            background: rgba(15, 61, 46, 0.95);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--white);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+        .logo i {
+            color: var(--light-green);
+            font-size: 22px;
+            background: rgba(34, 160, 107, 0.18);
+            width: 42px; height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+        .logo-text { line-height: 1.05; }
+        .logo-sub {
+            font-size: 10.5px;
+            font-weight: 400;
+            display: block;
+            color: rgba(255,255,255,0.7);
+            letter-spacing: 0.3px;
+            margin-top: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+        .nav-links a:not(.btn-login) {
+            text-decoration: none;
+            color: rgba(255,255,255,0.85);
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            position: relative;
+        }
+        .nav-links a:not(.btn-login)::after {
+            content: '';
+            position: absolute;
+            bottom: -6px; left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--light-green);
+            transition: width 0.25s;
+        }
+        .nav-links a:not(.btn-login):hover { color: #fff; }
+        .nav-links a:not(.btn-login):hover::after { width: 100%; }
+
+        .btn-login {
+            background: linear-gradient(135deg, var(--light-green), #16a34a);
+            color: var(--white);
+            padding: 10px 22px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13.5px;
+            letter-spacing: 0.3px;
+            transition: 0.25s;
+            box-shadow: 0 4px 14px rgba(34, 160, 107, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(34, 160, 107, 0.5);
+        }
+
+        /* ============ HERO ============ */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            background:
+                linear-gradient(135deg, rgba(15, 61, 46, 0.85) 0%, rgba(10, 43, 32, 0.7) 50%, rgba(15, 61, 46, 0.85) 100%),
+                url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            padding: 140px 50px 120px;
+            overflow: hidden;
+        }
+
+        /* Animated blobs */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.35;
+            pointer-events: none;
+            animation: floatBlob 12s ease-in-out infinite;
+        }
+        .blob-1 {
+            width: 420px; height: 420px;
+            background: var(--light-green);
+            top: -100px; right: -80px;
+        }
+        .blob-2 {
+            width: 340px; height: 340px;
+            background: #facc15;
+            bottom: -120px; left: -60px;
+            animation-delay: 3s;
+            opacity: 0.2;
+        }
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50%      { transform: translate(30px, -30px) scale(1.08); }
+        }
+
+        .hero-content {
+            max-width: 680px;
+            color: var(--white);
+            position: relative;
+            z-index: 2;
+            animation: fadeUp 0.9s ease-out;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: rgba(34, 160, 107, 0.2);
+            border: 1px solid rgba(34, 160, 107, 0.4);
+            color: #a7e0bf;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+        .hero-badge .dot {
+            width: 7px; height: 7px;
+            background: var(--light-green);
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px rgba(34,160,107,0.25);
+            animation: pulse 1.8s infinite;
+        }
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 0 0 3px rgba(34,160,107,0.25); }
+            50%     { box-shadow: 0 0 0 8px rgba(34,160,107,0); }
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.4rem, 5.5vw, 4rem);
+            line-height: 1.08;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 22px;
+        }
+        .hero-content h1 span {
+            background: linear-gradient(135deg, #86efac 0%, #22a06b 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .hero-content p {
+            font-size: 17px;
+            line-height: 1.65;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 34px;
+            max-width: 560px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary,
+        .btn-secondary {
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.25s;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 0.2px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--light-green), #16a34a);
+            color: var(--white);
+            box-shadow: 0 10px 30px rgba(34, 160, 107, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(34, 160, 107, 0.55);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--white);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(10px);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-3px);
+        }
+
+        /* ============ FEATURES SECTION ============ */
+        .features-section {
+            position: relative;
+            margin-top: -80px;
+            padding: 0 50px 80px;
+            z-index: 5;
+        }
+
+        .features-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 40px;
+        }
+        .features-header .eyebrow {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--light-green);
+            background: var(--accent-green);
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+        }
+        .features-header h2 {
+            font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+            color: var(--primary-green);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .features-header p {
+            color: var(--text-mid);
+            font-size: 15px;
+            margin-top: 10px;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 22px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--white);
+            border: 1px solid #e8eeea;
+            border-radius: 18px;
+            padding: 28px 22px;
+            text-align: center;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            opacity: 0;
+            transform: translateY(24px);
+            cursor: default;
+        }
+        .feature-card.revealed {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s, border-color 0.3s;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--light-green), #86efac);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: #c5e5d3;
+        }
+        .feature-card:hover::before { transform: scaleX(1); }
+
+        .icon-box {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 18px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--light-green), var(--primary-green));
+            box-shadow: 0 8px 20px rgba(34, 160, 107, 0.28);
+            transition: 0.3s;
+        }
+        .feature-card:hover .icon-box {
+            transform: scale(1.08) rotate(-4deg);
+            box-shadow: 0 12px 28px rgba(34, 160, 107, 0.4);
+        }
+        /* Alternate icon gradients per card index */
+        .feature-card:nth-child(2) .icon-box {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.28);
+        }
+        .feature-card:nth-child(3) .icon-box {
+            background: linear-gradient(135deg, #f59e0b, #b45309);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.28);
+        }
+        .feature-card:nth-child(4) .icon-box {
+            background: linear-gradient(135deg, #ef4444, #991b1b);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.28);
+        }
+        .feature-card:nth-child(5) .icon-box {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.28);
+        }
+
+        .feature-card h3 {
+            font-size: 15.5px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--primary-green);
+            letter-spacing: -0.2px;
+        }
+
+        .feature-card p {
+            font-size: 13px;
+            color: var(--text-mid);
+            line-height: 1.55;
+        }
+
+        /* Custom image tag (unchanged from original) */
+        .custom-img-container {
+            display: none;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 900px) {
+            .hero { padding: 130px 30px 100px; }
+            .features-section { padding: 0 30px 60px; margin-top: -60px; }
+        }
+        @media (max-width: 768px) {
+            .navbar {
+                top: 10px;
+                width: calc(100% - 20px);
+                padding: 10px 16px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .logo i { width: 34px; height: 34px; font-size: 16px; }
+            .logo { font-size: 17px; }
+            .logo-sub { font-size: 9.5px; }
+            .nav-links { gap: 16px; flex-wrap: wrap; justify-content: center; }
+            .nav-links a:not(.btn-login) { font-size: 13px; }
+            .btn-login { padding: 8px 16px; font-size: 12.5px; }
+
+            .hero {
+                padding: 190px 20px 90px;
+                min-height: auto;
+                background-attachment: scroll;
+            }
+            .hero-content h1 { font-size: 2.2rem; }
+            .hero-content p { font-size: 15px; }
+            .hero-buttons { flex-direction: column; }
+            .hero-buttons a { justify-content: center; }
+
+            .features-section { padding: 0 20px 60px; margin-top: -40px; }
+            .cards-container {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+                gap: 16px;
+            }
+            .feature-card { padding: 22px 16px; }
+            .icon-box { width: 48px; height: 48px; font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ NAVBAR ============ -->
+    <header class="navbar" id="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-leaf"></i>
+            <div class="logo-text">
+                AGREVO
+                <span class="logo-sub">Smart Agriculture Support System</span>
+            </div>
+        </div>
+
+        <nav class="nav-links">
+            <a href="#">Home</a>
+            <a href="#features">Features</a>
+            <a href="#">About Us</a>
+            <a href="#">Contact</a>
+            <!-- Login Button -->
+            <a href="{{ url_for('login') }}" class="btn-login">
+                <i class="fa-solid fa-right-to-bracket"></i> Login
+            </a>
+        </nav>
+    </header>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                Empowering farmers, every day
+            </div>
+
+            <h1>Smart Agriculture.<br><span>Better Future.</span></h1>
+            <p>All in one platform for farmers to get weather updates, market prices, expert advice and more.</p>
+
+            <div class="hero-buttons">
+                <!-- Get Started goes to Register -->
+                <a href="{{ url_for('register') }}" class="btn-primary">
+                    <i class="fa-solid fa-seedling"></i> Get Started
+                </a>
+                <a href="#features" class="btn-secondary">
+                    Learn More <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ FEATURE CARDS ============ -->
+    <section class="features-section" id="features">
+
+        <div class="features-header">
+            <span class="eyebrow">What we offer</span>
+            <h2>Everything a farmer needs</h2>
+            <p>Five powerful tools, one simple platform.</p>
+        </div>
+
+        <div class="cards-container">
+
+            <!-- Card 1 -->
+            <div class="feature-card">
+                <div class="icon-box"><i class="fa-solid fa-cloud-sun"></i></div>
+                <h3>Weather Updates</h3>
+                <p>Real-time weather information</p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="feature-card">
+                <div class="icon-box"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>Market Prices</h3>
+                <p>Daily crop price updates</p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="feature-card">
+                <div class="icon-box"><i class="fa-solid fa-basket-shopping"></i></div>
+                <h3>Buy &amp; Sell</h3>
+                <p>Buy and sell farm products</p>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="feature-card">
+                <div class="icon-box"><i class="fa-solid fa-disease"></i></div>
+                <h3>Disease Detection</h3>
+                <p>Detect crop diseases using AI</p>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="feature-card">
+                <div class="icon-box"><i class="fa-solid fa-user-doctor"></i></div>
+                <h3>Expert Support</h3>
+                <p>Get answers to your farming questions</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!--
+        ******************************************************
+        HOW TO ADD A SPECIFIC IMAGE:
+        If you want to replace the background or add your own image
+        directly via an image tag, uncomment the code below and
+        replace 'YOUR_IMAGE_LINK_HERE' with your image URL:
+        ******************************************************
+    -->
+    <!--
+    <div class="custom-img-container">
+        <img src="YOUR_IMAGE_LINK_HERE" alt="Farm Image" style="width:100%; height:auto; display:block;">
+    </div>
+    -->
+
+    <!-- ============ JS ============ -->
+    <script>
+        // Navbar background on scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 40) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll-reveal for cards
+        const cards = document.querySelectorAll('.feature-card');
+        if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach((entry, i) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => entry.target.classList.add('revealed'), i * 90);
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            cards.forEach(card => io.observe(card));
+        } else {
+            // Fallback for very old browsers
+            cards.forEach(card => card.classList.add('revealed'));
+        }
+    </script>
+
+</body>
+</html>

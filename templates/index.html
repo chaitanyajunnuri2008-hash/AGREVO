@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Smart Agriculture Support System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #1b5e20;
+            --light-green: #4caf50;
+            --text-dark: #333;
+            --text-light: #666;
+            --white: #ffffff;
+            --bg-light: #f8f9fa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); }
+
+        /* --- Navbar --- */
+        .navbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--white);
+            font-size: 24px;
+            font-weight: 900;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.7); /* Darker shadow for brighter bg */
+        }
+        .logo i { color: var(--light-green); font-size: 28px; }
+        .logo-sub { font-size: 12px; font-weight: 400; display: block; color: rgba(255,255,255,0.95); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--white); 
+            font-size: 15px;
+            font-weight: 700; /* Bolder for brighter bg */
+            text-shadow: 0 1px 4px rgba(0,0,0,0.8); 
+            transition: 0.3s;
+        }
+        .nav-links a:hover { color: var(--light-green); }
+
+        /* Login Button */
+        .btn-login {
+            background-color: var(--primary-green);
+            color: var(--white) !important;
+            padding: 10px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3); 
+            text-shadow: none;
+            transition: 0.3s;
+        }
+        .btn-login:hover { background-color: var(--light-green); }
+
+        /* --- Hero Section (BRIGHTER IMAGE) --- */
+        .hero {
+            position: relative;
+            height: 75vh;
+            /* Changed to a much lighter overlay (0.25 opacity) to let the image shine */
+            background: linear-gradient(rgba(0, 40, 0, 0.25), rgba(0, 40, 0, 0.25)), url('{{ url_for("static", filename="index.jpeg") }}');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            padding: 0 50px;
+        }
+
+        .hero-content {
+            max-width: 650px;
+            color: var(--white);
+            margin-top: 50px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.8); /* Stronger shadow for readability */
+        }
+
+        .hero-content h1 span {
+            color: #7ed957; /* Bright, vibrant green */
+            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+        }
+
+        .hero-content p {
+            font-size: 18px;
+            margin-top: 15px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: #ffffff; /* Pure white for max contrast */
+            text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+        }
+
+        /* --- Action Buttons --- */
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: var(--white);
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            transition: 0.3s;
+        }
+        .btn-primary:hover { background-color: var(--light-green); }
+
+        .btn-secondary {
+            background-color: rgba(0, 0, 0, 0.3); /* Slightly darkened transparent */
+            color: var(--white);
+            padding: 15px 30px;
+            border: 2px solid var(--white);
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.3s;
+        }
+        .btn-secondary:hover { background-color: rgba(255,255,255,0.2); }
+
+        /* --- Feature Cards --- */
+        .features-section {
+            position: relative;
+            margin-top: -50px; 
+            padding: 0 50px;
+            padding-bottom: 50px;
+            z-index: 5;
+        }
+
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .feature-card {
+            background-color: var(--white);
+            border-radius: 12px;
+            padding: 30px 20px;
+            width: 220px; 
+            min-height: 180px; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .feature-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .icon-box {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 15px;
+            background-color: #e8f5e9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-green);
+            font-size: 24px;
+        }
+
+        .feature-card h3 {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: #777;
+            line-height: 1.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero-content h1 { font-size: 2.5rem; }
+            .features-section { padding: 0 20px; }
+        }
+        @media (max-width: 768px) {
+            .navbar { padding: 20px; flex-direction: column; gap: 15px; }
+            .nav-links { gap: 15px; }
+            .hero { padding: 0 20px; height: auto; padding-top: 150px; padding-bottom: 100px; }
+            .hero-content h1 { font-size: 2rem; }
+            .hero-buttons { flex-direction: column; }
+            .features-section { margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-leaf"></i>
+            <div>
+                AGREVO
+                <span class="logo-sub">Smart Agriculture Support System</span>
+            </div>
+        </div>
+        
+        <nav class="nav-links">
+            <a href="#">Home</a>
+            <a href="#">Features</a>
+            <a href="#">About Us</a>
+            <a href="#">Contact</a>
+            <a href="{{ url_for('login') }}" class="btn-login">Login</a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Smart Agriculture.<br><span>Better Future.</span></h1>
+            <p>All in one platform for farmers to get weather updates, market prices, expert advice and more.</p>
+            
+            <div class="hero-buttons">
+                <a href="{{ url_for('register') }}" class="btn-primary">Get Started</a>
+                <a href="#" class="btn-secondary">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Cards -->
+    <section class="features-section">
+        <div class="cards-container">
+            
+            <div class="feature-card">
+                <div class="icon-box"><i class="fa-solid fa-cloud-sun"></i></div>
+                <h3>Weather Updates</h3>
+                <p>Real-time weather information</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon-box"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>Market Prices</h3>
+                <p>Daily crop price updates</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon-box"><i class="fa-solid fa-basket-shopping"></i></div>
+                <h3>Buy & Sell</h3>
+                <p>Buy and sell farm products</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon-box"><i class="fa-solid fa-disease"></i></div>
+                <h3>Disease Detection</h3>
+                <p>Detect crop diseases using AI</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="icon-box"><i class="fa-solid fa-user-doctor"></i></div>
+                <h3>Expert Support</h3>
+                <p>Get answers to your farming questions</p>
+            </div>
+
+        </div>
+    </section>
+
+</body>
+</html>

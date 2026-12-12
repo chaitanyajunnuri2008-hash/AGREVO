@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Register</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+
+        .form-wrapper { 
+            background: white; 
+            padding: 35px; 
+            border-radius: 10px; 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); 
+            width: 100%; 
+            max-width: 450px; 
+        }
+        
+        .logo { text-align: center; color: #1b5e20; font-size: 28px; font-weight: 900; margin-bottom: 20px; }
+        h2 { color: #333; margin-bottom: 25px; font-size: 22px; text-align: center; }
+        
+        .form-group { margin-bottom: 20px; }
+        
+        label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600; color: #444; }
+        
+        .input-wrapper { position: relative; width: 100%; }
+        
+        input {
+            width: 100%;
+            padding: 14px 45px 14px 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+            background-color: #fdfdfd;
+        }
+        
+        input:focus { border-color: #4caf50; }
+        
+        .toggle-btn {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 18px;
+            padding: 0;
+        }
+        .toggle-btn:hover { color: #1b5e20; }
+
+        .checkbox-group { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .checkbox-group input { width: auto; cursor: pointer; }
+        .checkbox-group label { font-weight: 400; margin: 0; font-size: 14px; color: #444; cursor: pointer; }
+
+        .btn { 
+            width: 100%; 
+            padding: 14px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 16px; 
+            background-color: #1b5e20; 
+            color: white; 
+            transition: 0.3s; 
+            margin-top: 5px;
+        }
+        .btn:hover { background-color: #4caf50; }
+
+        .footer-links { text-align: center; margin-top: 20px; font-size: 15px; color: #666; }
+        .footer-links a { color: #1b5e20; text-decoration: none; font-weight: bold; }
+
+        /* Flash Messages Styling */
+        .alert {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .alert-danger { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alert-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    </style>
+</head>
+<body>
+
+    <div class="form-wrapper">
+        <div class="logo">AGREVO</div>
+        <h2>Create Your Account</h2>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Flask Form -->
+        <form method="POST" action="{{ url_for('register') }}">
+            
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="full_name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" name="phone" placeholder="Enter your phone number" required>
+            </div>
+
+            <!-- NEW LOCATION FIELD -->
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location" placeholder="Enter your city/village" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <div class="input-wrapper">
+                    <input type="password" name="password" id="regPass" placeholder="Create a password" required>
+                    <button type="button" class="toggle-btn" onclick="togglePassword('regPass', this)">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <div class="input-wrapper">
+                    <input type="password" name="confirm_password" id="regConfirmPass" placeholder="Confirm your password" required>
+                    <button type="button" class="toggle-btn" onclick="togglePassword('regConfirmPass', this)">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="terms" required>
+                <label for="terms">I agree to the Terms & Conditions</label>
+            </div>
+
+            <button type="submit" class="btn">Register</button>
+            
+            <div class="footer-links">
+                Already have an account? <a href="{{ url_for('login') }}">Login</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>

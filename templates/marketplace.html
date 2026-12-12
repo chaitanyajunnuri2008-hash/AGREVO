@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Agricultural Marketplace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #0f3d2e;
+            --primary-green-2: #14523c;
+            --light-green: #22a06b;
+            --accent-green: #d1f0dd;
+            --bg-light: #f5f7f6;
+            --white: #ffffff;
+            --text-dark: #1a2b23;
+            --text-mid: #4a5a52;
+            --text-light: #8b9a93;
+            --border-color: #e8eeea;
+            --sidebar-width: 240px;
+            --card-radius: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 46, 0.06);
+            --shadow-md: 0 4px 16px rgba(15, 61, 46, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); overflow: hidden; }
+
+        /* ============ SIDEBAR (matches dashboard) ============ */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0d3527 0%, #0a2b20 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 12px 24px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 16px;
+        }
+        .sidebar-logo-icon {
+            width: 38px; height: 38px;
+            background: var(--light-green);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            color: #fff;
+        }
+        .sidebar-logo-text { line-height: 1.1; }
+        .sidebar-logo-title { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+        .sidebar-logo-sub { font-size: 10px; color: #8bc5a8; margin-top: 2px; }
+
+        .sidebar-menu { padding: 0 12px; flex: 1; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            color: #d9e6df;
+            text-decoration: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .nav-item.active { background: var(--light-green); color: #fff; font-weight: 600; }
+        .nav-item i { margin-right: 14px; width: 18px; font-size: 15px; }
+
+        .sidebar-footer {
+            padding: 12px 24px 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            margin-top: 12px;
+            font-size: 11px;
+            color: #6b9682;
+            line-height: 1.6;
+        }
+        .sidebar-footer strong { color: #a8cbb8; display: block; margin-bottom: 4px; }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin: 0 12px;
+            color: #ffb3b3;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .logout-btn:hover { background: rgba(255,100,100,0.1); }
+        .logout-btn i { margin-right: 14px; width: 18px; }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            height: 100vh;
+            overflow-y: auto;
+            background-color: var(--bg-light);
+            padding: 24px;
+        }
+
+        .marketplace-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Page Title */
+        .page-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 22px;
+            color: var(--primary-green);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .page-title > div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-title i {
+            color: var(--light-green);
+            background: var(--accent-green);
+            width: 34px; height: 34px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+        }
+
+        /* Actions Bar */
+        .market-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 11px 14px 11px 40px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--white);
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+        .search-box input:focus {
+            border-color: var(--light-green);
+            box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.1);
+        }
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .filter-select {
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--white);
+            font-size: 14px;
+            color: var(--text-dark);
+            outline: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .filter-select:focus {
+            border-color: var(--light-green);
+            box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.1);
+        }
+
+        /* Sell Button */
+        .btn-sell {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .btn-sell:hover {
+            background-color: var(--light-green);
+            transform: translateY(-1px);
+        }
+
+        /* My Listings Button */
+        .btn-my-listings {
+            background: var(--white);
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .btn-my-listings:hover {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        /* Category Tabs */
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 8px 18px;
+            border: 1px solid var(--border-color);
+            background: var(--white);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-mid);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+        .tab-btn:hover:not(.active) {
+            border-color: var(--light-green);
+            color: var(--light-green);
+        }
+
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .product-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .product-image {
+            height: 160px;
+            background: linear-gradient(135deg, #e8f5ee 0%, #d1f0dd 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light-green);
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .product-info {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .product-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .product-price {
+            font-size: 15px;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .product-weight {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .btn-view {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: auto;
+            transition: 0.2s;
+            text-decoration: none;
+            text-align: center;
+        }
+        .btn-view:hover {
+            background-color: var(--light-green);
+            transform: translateY(-1px);
+        }
+
+        .no-products-msg {
+            width: 100%;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+            font-size: 14px;
+            grid-column: 1 / -1;
+        }
+        .no-products-msg i {
+            font-size: 40px;
+            color: #ccc;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .product-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 992px) {
+            .product-grid { grid-template-columns: repeat(2, 1fr); }
+            .market-actions { flex-wrap: wrap; }
+            .search-box { flex: 1 1 100%; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 62px; }
+            .sidebar-logo-text, .nav-item span, .logout-btn span, .sidebar-footer { display: none; }
+            .sidebar-logo { padding: 12px; justify-content: center; }
+            .main-content { margin-left: 62px; padding: 16px; }
+            .product-grid { grid-template-columns: 1fr; }
+            .page-title { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ SIDEBAR (matches dashboard) ============ -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <div class="sidebar-logo-text">
+                <div class="sidebar-logo-title">AGREVO</div>
+                <div class="sidebar-logo-sub">Better Farming, Brighter Future</div>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <a class="nav-item" href="{{ url_for('dashboard') }}">
+                <i class="fa-solid fa-house"></i> <span>Dashboard</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('crop_recommendation') }}">
+                <i class="fa-solid fa-seedling"></i> <span>Crop Recommendation</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('crop_health_assistant') }}">
+                <i class="fa-solid fa-shield-heart"></i> <span>Crop Health Assistant</span>
+            </a>
+            <a class="nav-item active" href="{{ url_for('marketplace') }}">
+                <i class="fa-solid fa-cart-shopping"></i> <span>Agricultural Marketplace</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('settings') }}">
+                <i class="fa-solid fa-gear"></i> <span>Settings</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="main-content">
+
+        <div class="marketplace-container">
+
+            <!-- Page Title -->
+            <div class="page-title">
+                <div>
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Agricultural Marketplace
+                </div>
+                <a href="{{ url_for('my_listings') }}" class="btn-my-listings">
+                    <i class="fa-solid fa-box-open"></i> My Listings
+                </a>
+            </div>
+
+            <!-- Search & Actions -->
+            <div class="market-actions">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Search products..." onkeyup="filterProducts()">
+                </div>
+                <select class="filter-select" id="categoryFilter" onchange="filterProducts()">
+                    <option value="">All Categories</option>
+                    <option value="Fruits">Fruits</option>
+                    <option value="Vegetables">Vegetables</option>
+                    <option value="Grains">Grains</option>
+                    <option value="Pulses">Pulses</option>
+                    <option value="Dairy">Dairy</option>
+                    <option value="Other">Other</option>
+                </select>
+                <select class="filter-select" id="priceFilter" onchange="filterProducts()">
+                    <option value="">Price Range</option>
+                    <option value="low">Below ₹500</option>
+                    <option value="mid">₹500 - ₹2000</option>
+                    <option value="high">Above ₹2000</option>
+                </select>
+                <a href="{{ url_for('sell_product') }}" class="btn-sell">
+                    <i class="fa-solid fa-plus"></i> Sell Product
+                </a>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="category-tabs">
+                <button class="tab-btn active" onclick="setCategory('', this)">All</button>
+                <button class="tab-btn" onclick="setCategory('Fruits', this)">Fruits</button>
+                <button class="tab-btn" onclick="setCategory('Vegetables', this)">Vegetables</button>
+                <button class="tab-btn" onclick="setCategory('Grains', this)">Grains</button>
+                <button class="tab-btn" onclick="setCategory('Other', this)">Other</button>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="product-grid" id="productGrid">
+                {% if products %}
+                    {% for product in products %}
+                    <div class="product-card"
+                         data-category="{{ product.category }}"
+                         data-price="{{ product.price }}">
+                        <div class="product-image">
+                            {% if product.image_path %}
+                                <img src="{{ url_for('static', filename=product.image_path) }}"
+                                     alt="{{ product.name }}"
+                                     style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                <i class="fa-solid fa-box-open" style="font-size: 40px; opacity: 0.5;"></i>
+                            {% endif %}
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">{{ product.name }}</div>
+                            <div class="product-price">₹{{ product.price }}/kg</div>
+                            <div class="product-weight">{{ product.quantity }} - {{ product.location }}</div>
+                            <a href="{{ url_for('product_details', product_id=product.id) }}" class="btn-view">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-products-msg">
+                        <i class="fa-solid fa-box-open"></i>
+                        No products available currently. Please check back later!
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ============ JAVASCRIPT FOR SEARCH & FILTER ============ -->
+    <script>
+        function setCategory(category, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('categoryFilter').value = category;
+            filterProducts();
+        }
+
+        function filterProducts() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const priceRange = document.getElementById('priceFilter').value;
+            const cards = document.querySelectorAll('#productGrid .product-card');
+
+            cards.forEach(card => {
+                const name = card.querySelector('.product-name').textContent.toLowerCase();
+                const cat = card.getAttribute('data-category');
+                const price = parseFloat(card.getAttribute('data-price'));
+
+                let show = true;
+
+                if (searchText && !name.includes(searchText)) show = false;
+                if (category && cat !== category) show = false;
+
+                if (priceRange === 'low' && price > 500) show = false;
+                else if (priceRange === 'mid' && (price < 500 || price > 2000)) show = false;
+                else if (priceRange === 'high' && price < 2000) show = false;
+
+                card.style.display = show ? 'flex' : 'none';
+            });
+        }
+    </script>
+
+</body>
+</html>

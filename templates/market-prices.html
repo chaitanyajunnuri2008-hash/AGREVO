@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Agricultural Market Prices</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #0f3d2e;
+            --primary-green-2: #14523c;
+            --light-green: #22a06b;
+            --accent-green: #d1f0dd;
+            --bg-light: #f5f7f6;
+            --white: #ffffff;
+            --text-dark: #1a2b23;
+            --text-mid: #4a5a52;
+            --text-light: #8b9a93;
+            --border-color: #e8eeea;
+            --sidebar-width: 240px;
+            --card-radius: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 46, 0.06);
+            --shadow-md: 0 4px 16px rgba(15, 61, 46, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); overflow: hidden; }
+
+        /* ============ SIDEBAR (matches dashboard) ============ */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0d3527 0%, #0a2b20 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 12px 24px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 16px;
+        }
+        .sidebar-logo-icon {
+            width: 38px; height: 38px;
+            background: var(--light-green);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            color: #fff;
+        }
+        .sidebar-logo-text { line-height: 1.1; }
+        .sidebar-logo-title { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+        .sidebar-logo-sub { font-size: 10px; color: #8bc5a8; margin-top: 2px; }
+
+        .sidebar-menu { padding: 0 12px; flex: 1; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            color: #d9e6df;
+            text-decoration: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .nav-item.active { background: var(--light-green); color: #fff; font-weight: 600; }
+        .nav-item i { margin-right: 14px; width: 18px; font-size: 15px; }
+
+        .sidebar-footer {
+            padding: 12px 24px 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            margin-top: 12px;
+            font-size: 11px;
+            color: #6b9682;
+            line-height: 1.6;
+        }
+        .sidebar-footer strong { color: #a8cbb8; display: block; margin-bottom: 4px; }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin: 0 12px;
+            color: #ffb3b3;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .logout-btn:hover { background: rgba(255,100,100,0.1); }
+        .logout-btn i { margin-right: 14px; width: 18px; }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            height: 100vh;
+            overflow-y: auto;
+            background-color: var(--bg-light);
+            padding: 24px;
+        }
+
+        .market-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .page-header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-header-title i {
+            color: var(--light-green);
+            background: var(--accent-green);
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .page-header-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+        .page-header-title p {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .record-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-green);
+        }
+        .record-count i { color: var(--light-green); }
+
+        /* ============ FILTER SECTION ============ */
+        .filter-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .filter-header i { color: var(--light-green); }
+
+        .filter-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr) auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-mid);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-light);
+            font-size: 13px;
+            color: var(--text-dark);
+            outline: none;
+            cursor: pointer;
+            transition: 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2322a06b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px top 50%;
+            background-size: 10px auto;
+        }
+        .filter-group select:focus {
+            border-color: var(--light-green);
+            background-color: var(--white);
+            box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.1);
+        }
+
+        .btn-search {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .btn-search:hover {
+            background-color: var(--light-green);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(34, 160, 107, 0.25);
+        }
+
+        /* ============ DATA TABLE ============ */
+        .table-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 15px 20px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        thead tr {
+            background: var(--bg-light);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 700;
+            color: var(--primary-green);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: 0.15s;
+        }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: #fafffb; }
+
+        td { color: var(--text-dark); }
+        td.muted { color: var(--text-mid); }
+
+        .crop-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .crop-img {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e8f5ee 0%, #d1f0dd 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light-green);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .crop-name {
+            font-weight: 600;
+            color: var(--primary-green);
+        }
+
+        .price-value {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .price-min { color: #dc2626; }
+        .price-max { color: #16a34a; }
+        .price-modal {
+            color: var(--primary-green);
+            font-size: 14px;
+        }
+
+        .date-cell {
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: #ccc;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .filter-section { grid-template-columns: repeat(2, 1fr); }
+            .filter-section .btn-search { grid-column: 1 / -1; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 62px; }
+            .sidebar-logo-text, .nav-item span, .logout-btn span, .sidebar-footer { display: none; }
+            .sidebar-logo { padding: 12px; justify-content: center; }
+            .main-content { margin-left: 62px; padding: 16px; }
+            .filter-section { grid-template-columns: 1fr; }
+            .page-header-title h1 { font-size: 20px; }
+            th, td { padding: 12px 14px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ SIDEBAR ============ -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <div class="sidebar-logo-text">
+                <div class="sidebar-logo-title">AGREVO</div>
+                <div class="sidebar-logo-sub">Better Farming, Brighter Future</div>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <a class="nav-item" href="{{ url_for('dashboard') }}">
+                <i class="fa-solid fa-house"></i> <span>Dashboard</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('crop_recommendation') }}">
+                <i class="fa-solid fa-seedling"></i> <span>Crop Recommendation</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('crop_health_assistant') }}">
+                <i class="fa-solid fa-shield-heart"></i> <span>Crop Health Assistant</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('marketplace') }}">
+                <i class="fa-solid fa-cart-shopping"></i> <span>Agricultural Marketplace</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('settings') }}">
+                <i class="fa-solid fa-gear"></i> <span>Settings</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="main-content">
+
+        <div class="market-wrapper">
+
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="page-header-title">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <div>
+                        <h1>Market Prices</h1>
+                        <p>Live crop prices from mandis across Andhra Pradesh &amp; Telangana</p>
+                    </div>
+                </div>
+                {% if prices %}
+                <div class="record-count">
+                    <i class="fa-solid fa-database"></i>
+                    {{ prices|length }} record{{ 's' if prices|length != 1 else '' }}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Filter Card -->
+            <div class="filter-card">
+                <div class="filter-header">
+                    <i class="fa-solid fa-filter"></i>
+                    Filter Prices
+                </div>
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <label>Crop</label>
+                        <select id="crop-filter">
+                            <option value="">All Crops</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>State</label>
+                        <select id="state-filter">
+                            <option value="">All States</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>District</label>
+                        <select id="district-filter">
+                            <option value="">All Districts</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Market</label>
+                        <select id="market-filter">
+                            <option value="">All Markets</option>
+                        </select>
+                    </div>
+                    <button class="btn-search" onclick="applyFilters()">
+                        <i class="fa-solid fa-magnifying-glass"></i> Search
+                    </button>
+                </div>
+            </div>
+
+            <!-- Data Table Card -->
+            <div class="table-card">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Market</th>
+                                <th>Min Price</th>
+                                <th>Max Price</th>
+                                <th>Modal Price</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prices-table-body">
+                            {% if prices %}
+                                {% for price in prices %}
+                                <tr>
+                                    <td>
+                                        <div class="crop-cell">
+                                            <div class="crop-img">
+                                                <i class="fa-solid fa-seedling"></i>
+                                            </div>
+                                            <span class="crop-name">{{ price.crop_name }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="muted">{{ price.location }}</td>
+                                    <td class="price-value price-min">₹{{ price.min_price }}</td>
+                                    <td class="price-value price-max">₹{{ price.max_price }}</td>
+                                    <td class="price-value price-modal">₹{{ price.modal_price }}</td>
+                                    <td class="date-cell">{{ price.date_recorded }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="empty-state">
+                                            <i class="fa-solid fa-chart-line"></i>
+                                            No prices found. Try adjusting your filters.
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ============ JAVASCRIPT (unchanged) ============ -->
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('/api/market-options');
+                const data = await response.json();
+
+                const cropSelect = document.getElementById('crop-filter');
+                data.crops.forEach(crop => {
+                    const option = document.createElement('option');
+                    option.value = crop;
+                    option.textContent = crop;
+                    cropSelect.appendChild(option);
+                });
+
+                const stateSelect = document.getElementById('state-filter');
+                data.states.forEach(state => {
+                    const option = document.createElement('option');
+                    option.value = state;
+                    option.textContent = state;
+                    stateSelect.appendChild(option);
+                });
+
+                const districtSelect = document.getElementById('district-filter');
+                data.districts.forEach(district => {
+                    const option = document.createElement('option');
+                    option.value = district;
+                    option.textContent = district;
+                    districtSelect.appendChild(option);
+                });
+
+                const marketSelect = document.getElementById('market-filter');
+                data.markets.forEach(market => {
+                    const option = document.createElement('option');
+                    option.value = market;
+                    option.textContent = market;
+                    marketSelect.appendChild(option);
+                });
+
+            } catch (error) {
+                console.error('Error loading filter options:', error);
+            }
+        });
+
+        function applyFilters() {
+            const crop = document.getElementById('crop-filter').value;
+            const state = document.getElementById('state-filter').value;
+            const district = document.getElementById('district-filter').value;
+            const market = document.getElementById('market-filter').value;
+
+            let url = '/market-prices?';
+            const params = [];
+            if (crop) params.push(`crop=${encodeURIComponent(crop)}`);
+            if (state) params.push(`state=${encodeURIComponent(state)}`);
+            if (district) params.push(`district=${encodeURIComponent(district)}`);
+            if (market) params.push(`market=${encodeURIComponent(market)}`);
+
+            url += params.join('&');
+            window.location.href = url;
+        }
+    </script>
+
+</body>
+</html>

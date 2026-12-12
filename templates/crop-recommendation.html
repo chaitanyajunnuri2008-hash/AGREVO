@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Crop Recommendation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #0f3d2e;
+            --light-green: #22a06b;
+            --accent-green: #d1f0dd;
+            --bg-light: #f5f7f6;
+            --white: #ffffff;
+            --text-dark: #1a2b23;
+            --text-mid: #4a5a52;
+            --text-light: #8b9a93;
+            --border-color: #e8eeea;
+            --sidebar-width: 240px;
+            --card-radius: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 46, 0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body { background: var(--bg-light); color: var(--text-dark); }
+
+        /* ---------- Sidebar ---------- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0d3527 0%, #0a2b20 100%);
+            color: #fff;
+            height: 100vh;
+            position: fixed; left: 0; top: 0;
+            display: flex; flex-direction: column;
+            z-index: 100; padding: 20px 0;
+        }
+        .sidebar-logo { padding: 12px 24px 24px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 16px; }
+        .sidebar-logo-icon { width: 38px; height: 38px; background: var(--light-green); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; }
+        .sidebar-logo-title { font-size: 18px; font-weight: 700; }
+        .sidebar-logo-sub { font-size: 10px; color: #8bc5a8; margin-top: 2px; }
+        .sidebar-menu { padding: 0 12px; flex: 1; overflow-y: auto; }
+        .nav-item { display: flex; align-items: center; padding: 12px 14px; margin-bottom: 4px; color: #d9e6df; text-decoration: none; border-radius: 10px; font-size: 14px; }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .nav-item.active { background: var(--light-green); color: #fff; font-weight: 600; }
+        .nav-item i { margin-right: 14px; width: 18px; font-size: 15px; }
+        .logout-btn { display: flex; align-items: center; padding: 12px 14px; margin: 0 12px; color: #ffb3b3; text-decoration: none; font-size: 14px; border-radius: 10px; }
+        .logout-btn:hover { background: rgba(255,100,100,0.1); }
+        .logout-btn i { margin-right: 14px; width: 18px; }
+
+        /* ---------- Main ---------- */
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; padding: 24px; background: var(--bg-light); }
+        .recommendation-wrapper {
+            max-width: 1200px; margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.1fr);
+            gap: 20px; align-items: start;
+        }
+        .card { background: var(--white); border-radius: var(--card-radius); box-shadow: var(--shadow-sm); padding: 22px; border: 1px solid var(--border-color); }
+
+        .page-title { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:700; color:var(--primary-green); margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border-color); }
+        .page-title i { color: var(--light-green); background: var(--accent-green); width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px; }
+
+        /* ---------- Short instruction card ---------- */
+        .short-guide {
+            background:#eaf7ef;
+            border:1px solid #cfe9d9;
+            border-left:4px solid var(--light-green);
+            border-radius:8px;
+            padding:12px 14px;
+            margin-bottom:16px;
+            font-size:12.5px;
+            line-height:1.6;
+            color:var(--text-mid);
+        }
+        .short-guide h4 { font-size:12.5px; font-weight:700; color:var(--primary-green); margin-bottom:6px; text-transform:uppercase; letter-spacing:.3px; }
+        .short-guide ol { padding-left:18px; margin:0; }
+        .short-guide li { margin-bottom:2px; }
+        .short-guide .tip { color:var(--primary-green); font-weight:600; }
+
+        /* ---------- Form ---------- */
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 14px; }
+        .form-field { display:flex; flex-direction:column; }
+        .form-field label {
+            font-size:11.5px; font-weight:700; color:var(--text-mid);
+            margin-bottom:6px; text-transform:uppercase; letter-spacing:.3px;
+        }
+        .form-field input, .form-field select {
+            width:100%; padding:10px 12px;
+            border:1px solid var(--border-color); border-radius:8px;
+            font-size:14px; color:var(--text-dark); background:var(--bg-light);
+            outline:none; transition:.2s;
+        }
+        .form-field input:focus, .form-field select:focus {
+            border-color:var(--light-green); background:#fff;
+            box-shadow:0 0 0 3px rgba(34,160,107,.1);
+        }
+        .hint { font-size:10.5px; color:var(--text-light); margin-top:5px; line-height:1.4; }
+
+        .btn-submit {
+            width:100%; padding:12px; margin-top:20px;
+            background:var(--primary-green); color:#fff; border:none;
+            border-radius:8px; font-size:14.5px; font-weight:600;
+            cursor:pointer; transition:.2s;
+            display:flex; align-items:center; justify-content:center; gap:8px;
+        }
+        .btn-submit:hover { background:var(--light-green); transform:translateY(-1px); }
+
+        /* ---------- Results ---------- */
+        .result-header { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:700; color:var(--primary-green); margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border-color); }
+        .result-header i { color:var(--light-green); background:var(--accent-green); width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px; }
+
+        .primary-block {
+            text-align:center;
+            padding:18px 14px;
+            border-radius:12px;
+            background:linear-gradient(135deg,#f1f8e9 0%,#eaf7ef 100%);
+            border:1px solid #cfe9d9;
+            margin-bottom:16px;
+        }
+        .primary-crop { font-size:26px; font-weight:800; color:var(--primary-green); margin-bottom:6px; }
+        .primary-score { font-size:22px; font-weight:700; color:var(--light-green); margin-bottom:10px; }
+
+        .tag { display:inline-block; padding:5px 12px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+        .tag.high { background:#d4edda; color:#155724; }
+        .tag.med  { background:#fff3cd; color:#856404; }
+        .tag.low  { background:#f8d7da; color:#721c24; }
+
+        .reason-section { margin-top:14px; }
+        .reason-title { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; margin:10px 0 6px; }
+        .reason-positive  { color:#176b42; }
+        .reason-attention { color:#9a6700; }
+        .reason-list { list-style:none; padding:0; margin:0; }
+        .reason-list li {
+            display:flex; align-items:flex-start; gap:8px;
+            font-size:12.5px; line-height:1.5;
+            margin-bottom:6px; padding:8px 10px; border-radius:8px;
+        }
+        .reason-positive-item { background:#f0f8f3; border:1px solid #d9eee1; color:#355b48; }
+        .reason-positive-item i { color:var(--light-green); margin-top:3px; font-size:10px; }
+        .reason-attention-item { background:#fff9e8; border:1px solid #f2e0a4; color:#6d5a2a; }
+        .reason-attention-item i { color:#c28b00; margin-top:3px; font-size:10px; }
+
+        .all-results { margin-top:18px; padding-top:14px; border-top:1px solid var(--border-color); }
+        .all-results h4 { font-size:12.5px; font-weight:700; color:var(--primary-green); text-transform:uppercase; letter-spacing:.4px; margin-bottom:10px; }
+        .results-grid { display:grid; gap:8px; }
+        .crop-result-item { border:1px solid var(--border-color); background:var(--bg-light); border-radius:9px; padding:10px 12px; }
+        .crop-result-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+        .crop-result-name { font-weight:700; font-size:12.5px; color:var(--text-dark); }
+        .crop-result-score { font-weight:800; font-size:12.5px; color:var(--primary-green); }
+        .score-bar { width:100%; height:6px; background:#e5ebe7; border-radius:99px; overflow:hidden; margin-top:6px; }
+        .score-bar > span { display:block; height:100%; border-radius:99px; background:var(--light-green); }
+
+        .notice { padding:10px 12px; border-radius:8px; background:#fff8e1; border:1px solid #ffe082; color:#6d4c00; font-size:12px; margin-bottom:14px; }
+        .empty-state { text-align:center; color:var(--text-light); font-size:13px; line-height:1.6; padding:40px 16px; }
+        .empty-state i { font-size:48px; opacity:.35; color:var(--light-green); display:block; margin-bottom:14px; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1100px) { .recommendation-wrapper { grid-template-columns:1fr; } }
+        @media (max-width: 768px) {
+            .sidebar { width:62px; }
+            .sidebar-logo-text, .nav-item span, .logout-btn span { display:none; }
+            .sidebar-logo { padding:12px; justify-content:center; }
+            .main-content { margin-left:62px; padding:16px; }
+            .form-grid { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon"><i class="fa-solid fa-leaf"></i></div>
+            <div class="sidebar-logo-text">
+                <div class="sidebar-logo-title">AGREVO</div>
+                <div class="sidebar-logo-sub">Better Farming, Brighter Future</div>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <a class="nav-item" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+            <a class="nav-item active" href="{{ url_for('crop_recommendation') }}"><i class="fa-solid fa-seedling"></i><span>Crop Recommendation</span></a>
+            <a class="nav-item" href="{{ url_for('crop_health_assistant') }}"><i class="fa-solid fa-shield-heart"></i><span>Crop Health Assistant</span></a>
+            <a class="nav-item" href="{{ url_for('marketplace') }}"><i class="fa-solid fa-cart-shopping"></i><span>Agricultural Marketplace</span></a>
+            <a class="nav-item" href="{{ url_for('settings') }}"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+        </div>
+        
+    </div>
+
+    <div class="main-content">
+        <div class="recommendation-wrapper">
+
+            <!-- LEFT: FORM -->
+            <div class="card">
+                <div class="page-title">
+                    <i class="fa-solid fa-seedling"></i> Crop Recommendation
+                </div>
+
+                <!-- SHORT INSTRUCTION CARD (above the form) -->
+                <div class="short-guide">
+                    <h4><i class="fa-solid fa-circle-info"></i> How to fill this form</h4>
+                    <ol>
+                        <li>Pick your <span class="tip">season</span> and <span class="tip">soil type</span>.</li>
+                        <li>Copy <span class="tip">N, P, K</span> from your soil-test report (kg/ha).</li>
+                        <li>Enter current <span class="tip">temperature</span> and <span class="tip">humidity</span>.</li>
+                        <li>Enter <span class="tip">seasonal water availability</span> (rainfall + irrigation) in mm.</li>
+                    </ol>
+                </div>
+
+                <form method="POST" action="{{ url_for('crop_recommendation') }}">
+                    <div class="form-grid">
+
+                        <div class="form-field">
+                            <label>Season</label>
+                            <select name="season" required>
+                                <option value="">Select Season</option>
+                                <option value="Kharif">Kharif</option>
+                                <option value="Rabi">Rabi</option>
+                                <option value="Zaid">Zaid</option>
+                            </select>
+                            <div class="hint">Kharif = monsoon · Rabi = winter · Zaid = summer</div>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Soil Type</label>
+                            <select name="soil_type" required>
+                                <option value="">Select Soil</option>
+                                <option value="Black">Black</option>
+                                <option value="Red">Red</option>
+                                <option value="Sandy">Sandy</option>
+                                <option value="Loamy">Loamy</option>
+                                <option value="Clay">Clay</option>
+                                <option value="Alluvial">Alluvial</option>
+                            </select>
+                            <div class="hint">Main soil in your field</div>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Nitrogen (N, kg/ha)</label>
+                            <input type="number" name="nitrogen" min="0" step="0.1" placeholder="e.g., 80" required>
+                            <div class="hint">Available N from soil-test report</div>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Phosphorus (P, kg/ha)</label>
+                            <input type="number" name="phosphorus" min="0" step="0.1" placeholder="e.g., 40" required>
+                            <div class="hint">Available P from soil-test report</div>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Potassium (K, kg/ha)</label>
+                            <input type="number" name="potassium" min="0" step="0.1" placeholder="e.g., 50" required>
+                            <div class="hint">Available K from soil-test report</div>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Temperature (°C)</label>
+                            <input type="number" name="temperature" step="0.1" placeholder="e.g., 28" required>
+                            <div class="hint">Average during the crop season</div>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Humidity (%)</label>
+                            <input type="number" name="humidity" min="0" max="100" step="0.1" placeholder="e.g., 65" required>
+                            <div class="hint">Relative humidity (0–100%)</div>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Rainfall / Water (mm)</label>
+                            <input type="number" name="rainfall" min="0" step="0.1" placeholder="e.g., 120" required>
+                            <div class="hint">Seasonal rainfall + reliable irrigation</div>
+                        </div>
+
+                    </div>
+
+                    <button class="btn-submit" type="submit">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Get Recommendation
+                    </button>
+                </form>
+            </div>
+
+            <!-- RIGHT: RESULTS -->
+            <div class="card">
+                <div class="result-header">
+                    <i class="fa-solid fa-award"></i> Recommended Crop
+                </div>
+
+                {% if result %}
+
+                    {% if no_crop_found %}
+                        <div class="notice">
+                            <strong>No crop scored above 30.</strong>
+                            All 15 crops are still ranked below.
+                        </div>
+                    {% endif %}
+
+                    <div class="primary-block">
+                        <div class="primary-crop">{{ result.crop }}</div>
+                        <div class="primary-score">{{ result.score }}/100</div>
+
+                        {% if result.score >= 80 %}
+                            <span class="tag high">Highly Suitable</span>
+                        {% elif result.score >= 60 %}
+                            <span class="tag high">Suitable</span>
+                        {% elif result.score >= 40 %}
+                            <span class="tag med">Moderately Suitable</span>
+                        {% elif result.score >= 30 %}
+                            <span class="tag low">Low Suitability</span>
+                        {% else %}
+                            <span class="tag low">Not Suitable</span>
+                        {% endif %}
+                    </div>
+
+                    {% if result.matching %}
+                        <div class="reason-section">
+                            <div class="reason-title reason-positive">
+                                <i class="fa-solid fa-circle-check"></i> Matching Conditions
+                            </div>
+                            <ul class="reason-list">
+                                {% for reason in result.matching %}
+                                    <li class="reason-positive-item">
+                                        <i class="fa-solid fa-check"></i><span>{{ reason }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    {% if result.non_matching %}
+                        <div class="reason-section">
+                            <div class="reason-title reason-attention">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Less Suitable Conditions
+                            </div>
+                            <ul class="reason-list">
+                                {% for reason in result.non_matching %}
+                                    <li class="reason-attention-item">
+                                        <i class="fa-solid fa-arrow-right"></i><span>{{ reason }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <div class="all-results">
+                        <h4>All 15 Crops (Highest → Lowest)</h4>
+                        <div class="results-grid">
+                            {% for crop in all_results %}
+                                <div class="crop-result-item">
+                                    <div class="crop-result-top">
+                                        <span class="crop-result-name">{{ loop.index }}. {{ crop.crop }}</span>
+                                        <span class="crop-result-score">{{ crop.score }}/100</span>
+                                    </div>
+                                    <div class="score-bar">
+                                        <span style="width: {{ crop.score }}%;"></span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <i class="fa-solid fa-seedling"></i>
+                        Fill the form and click <b>Get Recommendation</b>.<br>
+                        The system will rank all 15 supported crops by suitability.
+                    </div>
+
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

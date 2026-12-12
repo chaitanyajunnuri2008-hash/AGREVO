@@ -1,0 +1,3083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - {{ _("Dashboard") }}</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-green: #0f3d2e;
+            --primary-green-2: #14523c;
+            --light-green: #22a06b;
+            --accent-green: #d1f0dd;
+            --bg-light: #f5f7f6;
+            --white: #ffffff;
+            --text-dark: #1a2b23;
+            --text-mid: #4a5a52;
+            --text-light: #8b9a93;
+            --border-color: #e8eeea;
+            --sidebar-width: 240px;
+            --card-radius: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 46, 0.06);
+            --shadow-md: 0 4px 16px rgba(15, 61, 46, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0d3527 0%, #0a2b20 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 12px 24px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-logo-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--light-green);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #fff;
+        }
+
+        .sidebar-logo-text {
+            line-height: 1.1;
+        }
+
+        .sidebar-logo-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-logo-sub {
+            font-size: 10px;
+            color: #8bc5a8;
+            margin-top: 2px;
+        }
+
+        .sidebar-menu {
+            padding: 0 12px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            color: #d9e6df;
+            text-decoration: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+        }
+
+        .nav-item.active {
+            background: var(--light-green);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .nav-item i {
+            margin-right: 14px;
+            width: 18px;
+            font-size: 15px;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin: 0 12px;
+            color: #ffb3b3;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,100,100,0.1);
+        }
+
+        .logout-btn i {
+            margin-right: 14px;
+            width: 18px;
+        }
+
+        /* MAIN */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            height: 100vh;
+            overflow-y: auto;
+            background: var(--bg-light);
+        }
+
+        .top-bar {
+            background: var(--white);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        /* SEARCH */
+        .search-wrap {
+            position: relative;
+            width: 460px;
+            max-width: 50vw;
+        }
+
+        .search-area {
+            display: flex;
+            align-items: center;
+            background: var(--bg-light);
+            border-radius: 24px;
+            padding: 10px 18px;
+            border: 1px solid var(--border-color);
+            transition: 0.2s;
+        }
+
+        .search-area:focus-within {
+            border-color: var(--light-green);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(34,160,107,0.1);
+        }
+
+        .search-area i.search-icon {
+            color: var(--text-light);
+            margin-right: 10px;
+        }
+
+        .search-area input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+
+        .search-area .clear-btn {
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 13px;
+            padding: 4px;
+            display: none;
+        }
+
+        .search-area.has-value .clear-btn {
+            display: block;
+        }
+
+        .search-area .spinner {
+            display: none;
+            color: var(--light-green);
+            font-size: 13px;
+            margin-left: 6px;
+        }
+
+        .search-area.loading .spinner {
+            display: block;
+        }
+
+        .search-results {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 8px 28px rgba(15,61,46,0.14);
+            max-height: 420px;
+            overflow-y: auto;
+            z-index: 200;
+            display: none;
+            padding: 6px;
+        }
+
+        .search-results.show {
+            display: block;
+        }
+
+        .search-section-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-light);
+            padding: 10px 12px 4px;
+        }
+
+        .search-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text-dark);
+            transition: 0.15s;
+        }
+
+        .search-item:hover {
+            background: var(--accent-green);
+        }
+
+        .search-item-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--accent-green);
+            color: var(--primary-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .search-item-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-item-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary-green);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-item-sub {
+            font-size: 11px;
+            color: var(--text-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-item-type {
+            font-size: 9.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-light);
+            background: var(--bg-light);
+            padding: 3px 8px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .search-empty {
+            padding: 20px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* NOTIFICATION */
+        .notification-icon {
+            color: var(--text-dark);
+            font-size: 18px;
+            text-decoration: none;
+            cursor: pointer;
+            position: relative;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            background: var(--white);
+        }
+
+        .notification-icon:hover {
+            border-color: var(--light-green);
+            color: var(--light-green);
+        }
+
+        .notification-icon .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fff;
+        }
+
+        .notification-icon .badge[data-count="0"] {
+            display: none !important;
+        }
+
+        /* USER */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text-dark);
+            padding: 4px 8px 4px 4px;
+            border-radius: 24px;
+            transition: 0.2s;
+        }
+
+        .user-profile:hover {
+            background: var(--bg-light);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #22a06b 0%, #0f3d2e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            border: 2px solid var(--accent-green);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .user-profile-text {
+            line-height: 1.15;
+        }
+
+        .user-profile-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-profile-role {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        /* DASHBOARD */
+        .dashboard-container {
+            padding: 20px 24px 40px;
+        }
+
+        .hero-section {
+            position: relative;
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(15,61,46,0.92) 0%,
+                    rgba(15,61,46,0.65) 55%,
+                    rgba(15,61,46,0.25) 100%
+                ),
+                url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            border-radius: var(--card-radius);
+            padding: 28px 32px;
+            color: white;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 130px;
+            overflow: hidden;
+        }
+
+        .hero-text {
+            max-width: 62%;
+        }
+
+        .hero-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            font-size: 14px;
+            opacity: 0.92;
+            margin-bottom: 12px;
+        }
+
+        .hero-location {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            opacity: 0.95;
+            background: rgba(255,255,255,0.12);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .hero-tip {
+            background: rgba(255,255,255,0.95);
+            color: var(--primary-green);
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            max-width: 220px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .hero-tip strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .hero-tip i {
+            color: var(--light-green);
+            margin-bottom: 6px;
+            font-size: 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-green);
+        }
+
+        .card-title i {
+            color: var(--light-green);
+            background: var(--accent-green);
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .view-all {
+            font-size: 12px;
+            color: var(--light-green);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* WEATHER */
+        .weather-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .weather-temp {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--primary-green);
+            line-height: 1;
+        }
+
+        .weather-condition {
+            font-size: 13px;
+            color: var(--text-mid);
+            margin-top: 6px;
+            text-transform: capitalize;
+        }
+
+        .weather-city {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .weather-icon-main {
+            font-size: 48px;
+            color: #f5b400;
+        }
+
+        .weather-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 12px 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .weather-stat {
+            text-align: center;
+        }
+
+        .weather-stat i {
+            font-size: 14px;
+            color: var(--light-green);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .weather-stat-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .weather-stat-label {
+            font-size: 10px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .weather-alert {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: #fff8e6;
+            border-left: 3px solid #f5b400;
+            border-radius: 6px;
+            font-size: 11px;
+            color: #7a5c00;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* MARKET */
+        .market-filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .filter-chip {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--bg-light);
+            color: var(--text-mid);
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .filter-chip.active {
+            background: var(--primary-green);
+            color: #fff;
+        }
+
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .mini-table th {
+            text-align: left;
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 6px 4px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .mini-table td {
+            padding: 10px 4px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        .mini-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .crop-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .crop-emoji {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .price-value {
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .trend-up {
+            color: #16a34a;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .trend-down {
+            color: #dc2626;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* SCHEMES */
+        .scheme-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 10px;
+            text-decoration: none;
+            color: inherit;
+            transition: 0.2s;
+        }
+
+        .scheme-item:hover {
+            border-color: var(--light-green);
+            background: #fafffb;
+        }
+
+        .scheme-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--accent-green);
+            color: var(--primary-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .scheme-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .scheme-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .scheme-desc {
+            font-size: 11px;
+            color: var(--text-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .scheme-arrow {
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        /* ASSISTANT */
+        .assistant-card {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #e8f5ee 0%, #f5faf6 100%);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            border: 1px solid #d1f0dd;
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .assistant-text {
+            flex: 1;
+        }
+
+        .assistant-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .assistant-desc {
+            font-size: 12px;
+            color: var(--text-mid);
+            margin-bottom: 14px;
+        }
+
+        .assistant-quick-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .quick-q-btn {
+            background: #fff;
+            border: 1px solid #c5e5d3;
+            color: var(--primary-green);
+            font-size: 11px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .quick-q-btn:hover {
+            background: var(--accent-green);
+        }
+
+        .assistant-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-green);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        .assistant-cta:hover {
+            background: var(--light-green);
+        }
+
+        .assistant-illustration {
+            width: 100px;
+            height: 100px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 46px;
+            color: var(--light-green);
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* EXPLORE */
+        .explore-section {
+            margin-top: 20px;
+        }
+
+        .explore-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 14px;
+        }
+
+        .explore-grid {
+            display: grid;
+            grid-template-columns: 1.2fr repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .explore-feature {
+            background: var(--white);
+            border-radius: var(--card-radius);
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .explore-feature:hover {
+            border-color: var(--light-green);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .explore-hero {
+            background:
+                linear-gradient(rgba(15,61,46,0.7), rgba(15,61,46,0.9)),
+                url('https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?q=80&w=800&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            border-radius: var(--card-radius);
+            padding: 22px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 180px;
+        }
+
+        .explore-hero h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .explore-hero p {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 16px;
+        }
+
+        .explore-hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            color: var(--primary-green);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            width: fit-content;
+        }
+
+        .explore-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            color: #fff;
+        }
+
+        .explore-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .explore-desc {
+            font-size: 11px;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+
+        .explore-link {
+            font-size: 11px;
+            color: var(--light-green);
+            font-weight: 700;
+            margin-top: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1280px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .explore-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-wrap {
+                width: 220px;
+            }
+
+            .hero-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .hero-tip {
+                max-width: none;
+            }
+
+            .explore-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .assistant-card {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 62px;
+            }
+
+            .sidebar-logo-text,
+            .nav-item span,
+            .logout-btn span {
+                display: none;
+            }
+
+            .sidebar-logo {
+                padding: 12px;
+                justify-content: center;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 12px;
+            }
+
+            .nav-item i {
+                margin-right: 0;
+            }
+
+            .main-content {
+                margin-left: 62px;
+            }
+
+            .search-wrap {
+                display: none;
+            }
+
+            .user-profile-text {
+                display: none;
+            }
+
+            .explore-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+
+<div class="sidebar">
+
+    <div class="sidebar-logo">
+
+        <div class="sidebar-logo-icon">
+            <i class="fa-solid fa-leaf"></i>
+        </div>
+
+        <div class="sidebar-logo-text">
+
+            <div class="sidebar-logo-title">
+                AGREVO
+            </div>
+
+            <div class="sidebar-logo-sub">
+                {{ _("Better Farming, Brighter Future") }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="sidebar-menu">
+
+        <a class="nav-item active"
+           href="{{ url_for('dashboard') }}">
+
+            <i class="fa-solid fa-house"></i>
+
+            <span>
+                {{ _("Dashboard") }}
+            </span>
+
+        </a>
+
+        <a class="nav-item"
+           href="{{ url_for('crop_recommendation') }}">
+
+            <i class="fa-solid fa-seedling"></i>
+
+            <span>
+                {{ _("Crop Recommendation") }}
+            </span>
+
+        </a>
+
+        <a class="nav-item"
+           href="{{ url_for('crop_health_assistant') }}">
+
+            <i class="fa-solid fa-shield-heart"></i>
+
+            <span>
+                {{ _("Crop Health Assistant") }}
+            </span>
+
+        </a>
+
+        <a class="nav-item"
+           href="{{ url_for('marketplace') }}">
+
+            <i class="fa-solid fa-cart-shopping"></i>
+
+            <span>
+                {{ _("Agricultural Marketplace") }}
+            </span>
+
+        </a>
+
+        <a class="nav-item"
+           href="{{ url_for('settings') }}">
+
+            <i class="fa-solid fa-gear"></i>
+
+            <span>
+                {{ _("Settings") }}
+            </span>
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- ================= MAIN ================= -->
+
+<div class="main-content">
+
+    <!-- TOP BAR -->
+
+    <div class="top-bar">
+
+        <div class="search-wrap">
+
+            <div class="search-area" id="searchArea">
+
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="{{ _('Search crops, schemes, products, pages…') }}"
+                    autocomplete="off">
+
+                <i class="fa-solid fa-circle-notch fa-spin spinner"></i>
+
+                <i class="fa-solid fa-xmark clear-btn"
+                   id="clearSearch">
+                </i>
+
+            </div>
+
+            <div class="search-results"
+                 id="searchResults">
+            </div>
+
+        </div>
+
+
+        <div class="top-actions">
+
+            <!-- NOTIFICATION -->
+
+            <a href="{{ url_for('notifications') }}"
+               class="notification-icon"
+               id="notifIcon">
+
+                <i class="fa-regular fa-bell"></i>
+
+                <span
+                    class="badge"
+                    id="notifBadge"
+                    data-count="{{ unread_notifications or 0 }}"
+                    {% if not unread_notifications or unread_notifications == 0 %}
+                    style="display:none;"
+                    {% endif %}>
+
+                    {{ unread_notifications if unread_notifications < 100 else '99+' }}
+
+                </span>
+
+            </a>
+
+
+            <!-- USER -->
+
+            <a href="{{ url_for('profile') }}"
+               class="user-profile">
+
+                <div class="user-avatar">
+
+                    {% if user_avatar %}
+
+                        <img
+                            src="{{ user_avatar }}"
+                            alt="{{ user.full_name or 'Farmer' }}">
+
+                    {% else %}
+
+                        {{ user_initials }}
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="user-profile-text">
+
+                    <div class="user-profile-name">
+                        {{ user.full_name if user else 'Farmer' }}
+                    </div>
+
+                    <div class="user-profile-role">
+                        {{ _("Farmer") }}
+                    </div>
+
+                </div>
+
+                <i class="fa-solid fa-chevron-down"
+                   style="font-size:11px;color:#8b9a93;">
+                </i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= DASHBOARD ================= -->
+
+    <div class="dashboard-container">
+
+
+        <!-- HERO -->
+
+        <div class="hero-section">
+
+            <div class="hero-text">
+
+                <div class="hero-title">
+
+                    {{ _("Welcome") }},
+                    {{ user.full_name if user else 'Farmer' }}!
+
+                    <i class="fa-solid fa-sun"
+                       style="color:#f5b400;">
+                    </i>
+
+                </div>
+
+                <div class="hero-subtitle">
+
+                    {{ _("May your crops grow stronger and your harvest be bountiful.") }}
+
+                </div>
+
+                <div class="hero-location">
+
+                    <i class="fa-solid fa-location-dot"></i>
+
+                    {{ user.location if user and user.location else _('Location not set') }}
+
+                </div>
+
+            </div>
+
+
+            <div class="hero-tip">
+
+                <i class="fa-solid fa-seedling"></i>
+
+                <strong>
+                    {{ _("Farming today") }}
+                </strong>
+
+                {{ _("for a better tomorrow") }}
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= DASHBOARD GRID ================= -->
+
+        <div class="dashboard-grid">
+
+
+            <!-- ================= WEATHER ================= -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div class="card-title">
+
+                        <i class="fa-solid fa-cloud-sun"></i>
+
+                        {{ _("Weather") }}
+
+                    </div>
+
+
+                    <a class="view-all"
+                       href="{{ url_for('weather') }}">
+
+                        {{ _("View Details") }}
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+
+                <div class="weather-display">
+
+                    <div>
+
+                        <div class="weather-temp"
+                             id="dash-temp">
+
+                            {{ weather.temp if weather and weather.temp != '--' else '--' }}°C
+
+                        </div>
+
+
+                        <div class="weather-condition"
+                             id="dash-condition">
+
+                            {{ weather.description if weather and weather.description
+                               else weather.condition if weather and weather.condition
+                               else _('Loading...') }}
+
+                        </div>
+
+
+                        <div class="weather-city">
+
+                            <i class="fa-solid fa-location-dot"></i>
+
+                            <span id="dash-loc">
+
+                                {{ weather.city if weather and weather.city
+                                   else _('Locating...') }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="weather-icon-main"
+                         id="dash-weather-icon">
+
+                        <i class="fa-solid fa-cloud-sun"></i>
+
+                    </div>
+
+                </div>
+
+
+                <!-- WEATHER STATS -->
+
+                <div class="weather-stats">
+
+                    <div class="weather-stat">
+
+                        <i class="fa-solid fa-droplet"></i>
+
+                        <div class="weather-stat-value">
+
+                            <span id="dash-humidity">
+
+                                {{ weather.humidity if weather and weather.humidity != '--'
+                                   else '--' }}
+
+                            </span>%
+
+                        </div>
+
+                        <div class="weather-stat-label">
+                            {{ _("Humidity") }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="weather-stat">
+
+                        <i class="fa-solid fa-wind"></i>
+
+                        <div class="weather-stat-value">
+
+                            <span id="dash-wind">
+
+                                {{ weather.wind if weather and weather.wind != '--'
+                                   else '--' }}
+
+                            </span> km/h
+
+                        </div>
+
+                        <div class="weather-stat-label">
+                            {{ _("Wind") }}
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="weather-alert"
+                     id="weather-alert"
+                     style="display:none;">
+
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+
+                    <span id="weather-alert-text"></span>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= MARKET ================= -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div class="card-title">
+
+                        <i class="fa-solid fa-chart-line"></i>
+
+                        {{ _("Market Prices") }}
+
+                    </div>
+
+                    <a class="view-all"
+                       href="{{ url_for('market_prices') }}">
+
+                        {{ _("View All") }}
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+
+                <div class="market-filters">
+
+                    <span class="filter-chip active">
+                        {{ _("Top Crops") }}
+                    </span>
+
+                </div>
+
+
+                <table class="mini-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>{{ _("Crop") }}</th>
+
+                            <th>{{ _("Price") }}</th>
+
+                            <th>{{ _("Location") }}</th>
+
+                            <th>{{ _("Trend") }}</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% if prices %}
+
+                            {% set crop_emojis = {
+                                'Tomato':'🍅',
+                                'Onion':'🧅',
+                                'Potato':'🥔',
+                                'Rice':'🌾',
+                                'Wheat':'🌾',
+                                'Chilli':'🌶️'
+                            } %}
+
+
+                            {% for price in prices[:4] %}
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="crop-name">
+
+                                        <span class="crop-emoji">
+
+                                            {{ crop_emojis.get(
+                                                price.crop_name,
+                                                '🌱'
+                                            ) }}
+
+                                        </span>
+
+                                        {{ _(price.crop_name) }}
+
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="price-value">
+
+                                        ₹{{ price.modal_price|int }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+                                    {{ price.location }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if loop.index % 3 == 0 %}
+
+                                        <span class="trend-down">
+
+                                            <i class="fa-solid fa-arrow-down"></i>
+                                            2%
+
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="trend-up">
+
+                                            <i class="fa-solid fa-arrow-up"></i>
+
+                                            {{ [3,5,4]|random }}%
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="4"
+                                    style="text-align:center;padding:20px;color:#999;">
+
+                                    {{ _("No prices available") }}
+
+                                </td>
+
+                            </tr>
+
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- ================= SCHEMES ================= -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div class="card-title">
+
+                        <i class="fa-solid fa-landmark"></i>
+
+                        {{ _("Govt. Schemes") }}
+
+                    </div>
+
+                    <a class="view-all"
+                       href="{{ url_for('government_schemes') }}">
+
+                        {{ _("View All") }}
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+
+                {% if featured_schemes %}
+
+                    {% for scheme in featured_schemes[:2] %}
+
+                    <a
+                        href="{{ url_for('scheme_detail', scheme_id=scheme.id) }}"
+                        class="scheme-item">
+
+                        <div class="scheme-icon">
+
+                            <i class="fa-solid
+                                {{ scheme.icon or 'fa-file-invoice' }}">
+                            </i>
+
+                        </div>
+
+
+                        <div class="scheme-body">
+
+                            <div class="scheme-title">
+                                {{ scheme.title }}
+                            </div>
+
+                            <div class="scheme-desc">
+
+                                {{ scheme.description[:55] }}
+
+                                {% if scheme.description|length > 55 %}
+                                    ...
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <i class="fa-solid fa-chevron-right scheme-arrow"></i>
+
+                    </a>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div
+                        style="
+                            text-align:center;
+                            padding:30px 10px;
+                            color:#999;
+                            border:2px dashed #eee;
+                            border-radius:10px;
+                            font-size:12px;
+                        ">
+
+                        <i
+                            class="fa-solid fa-file-circle-question"
+                            style="
+                                font-size:24px;
+                                display:block;
+                                margin-bottom:8px;
+                                color:#ddd;
+                            ">
+                        </i>
+
+                        {{ _("No schemes available") }}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- ================= ASSISTANT ================= -->
+
+            <div class="assistant-card">
+
+                <div class="assistant-text">
+
+                    <div class="assistant-title">
+
+                        <i class="fa-solid fa-robot"></i>
+
+                        {{ _("Agricultural Assistant") }}
+
+                    </div>
+
+
+                    <div class="assistant-desc">
+
+                        {{ _("Ask your farming questions and get instant help.") }}
+
+                    </div>
+
+
+                    <div class="assistant-quick-btns">
+
+                        <button
+                            class="quick-q-btn"
+                            onclick="askAssistant('Which crop is best for my soil?')">
+
+                            <i class="fa-solid fa-leaf"></i>
+
+                            {{ _("Which crop is best for my soil?") }}
+
+                        </button>
+
+
+                        <button
+                            class="quick-q-btn"
+                            onclick="askAssistant('How to control leaf disease?')">
+
+                            <i class="fa-solid fa-shield-heart"></i>
+
+                            {{ _("How to control leaf disease?") }}
+
+                        </button>
+
+
+                        <button
+                            class="quick-q-btn"
+                            onclick="askAssistant('Latest market prices?')">
+
+                            <i class="fa-solid fa-chart-line"></i>
+
+                            {{ _("Latest market prices?") }}
+
+                        </button>
+
+                    </div>
+
+
+                    <a
+                        href="{{ url_for('assistant') }}"
+                        class="assistant-cta">
+
+                        <i class="fa-solid fa-comments"></i>
+
+                        {{ _("Start Chat") }}
+
+                    </a>
+
+                </div>
+
+
+                <div class="assistant-illustration">
+
+                    <i class="fa-solid fa-robot"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= EXPLORE ================= -->
+
+        <div class="explore-section">
+
+            <div class="explore-title">
+
+                {{ _("Explore AGREVO Features") }}
+
+            </div>
+
+
+            <div class="explore-grid">
+
+
+                <div class="explore-hero">
+
+                    <div>
+
+                        <h3>
+                            {{ _("Modern Farming") }}
+                        </h3>
+
+                        <p>
+                            {{ _("Better Yields. Your complete agriculture support system.") }}
+                        </p>
+
+                    </div>
+
+
+                    <a
+                        href="{{ url_for('crop_recommendation') }}"
+                        class="explore-hero-btn">
+
+                        {{ _("Explore Features") }}
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+
+                <a
+                    href="{{ url_for('crop_recommendation') }}"
+                    class="explore-feature">
+
+                    <div
+                        class="explore-icon"
+                        style="background:#16a34a;">
+
+                        <i class="fa-solid fa-seedling"></i>
+
+                    </div>
+
+                    <div class="explore-name">
+
+                        {{ _("Crop Recommendation") }}
+
+                    </div>
+
+                    <div class="explore-desc">
+
+                        {{ _("Get the best crop for your land and climate.") }}
+
+                    </div>
+
+                    <span class="explore-link">
+
+                        {{ _("Learn More") }}
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="{{ url_for('crop_health_assistant') }}"
+                    class="explore-feature">
+
+                    <div
+                        class="explore-icon"
+                        style="background:#dc2626;">
+
+                        <i class="fa-solid fa-shield-heart"></i>
+
+                    </div>
+
+                    <div class="explore-name">
+
+                        {{ _("Crop Health Assistant") }}
+
+                    </div>
+
+                    <div class="explore-desc">
+
+                        {{ _("Detect diseases & get treatment guidance.") }}
+
+                    </div>
+
+                    <span class="explore-link">
+
+                        {{ _("Learn More") }}
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="{{ url_for('marketplace') }}"
+                    class="explore-feature">
+
+                    <div
+                        class="explore-icon"
+                        style="background:#7c3aed;">
+
+                        <i class="fa-solid fa-cart-shopping"></i>
+
+                    </div>
+
+                    <div class="explore-name">
+
+                        {{ _("Agricultural Marketplace") }}
+
+                    </div>
+
+                    <div class="explore-desc">
+
+                        {{ _("Buy & sell agricultural produce.") }}
+
+                    </div>
+
+                    <span class="explore-link">
+
+                        {{ _("Learn More") }}
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="{{ url_for('market_prices') }}"
+                    class="explore-feature">
+
+                    <div
+                        class="explore-icon"
+                        style="background:#0284c7;">
+
+                        <i class="fa-solid fa-chart-line"></i>
+
+                    </div>
+
+                    <div class="explore-name">
+
+                        {{ _("Market Prices") }}
+
+                    </div>
+
+                    <div class="explore-desc">
+
+                        {{ _("Get latest crop prices from nearby markets.") }}
+
+                    </div>
+
+                    <span class="explore-link">
+
+                        {{ _("Learn More") }}
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- WEATHER LABELS -->
+<!-- ========================================================= -->
+
+<script>
+
+window.WEATHER_LABELS = {
+
+    'Clear': {{ _("Clear")|tojson }},
+
+    'Clouds': {{ _("Clouds")|tojson }},
+
+    'Rain': {{ _("Rain")|tojson }},
+
+    'Drizzle': {{ _("Drizzle")|tojson }},
+
+    'Thunderstorm': {{ _("Thunderstorm")|tojson }},
+
+    'Mist': {{ _("Mist")|tojson }},
+
+    'Fog': {{ _("Fog")|tojson }},
+
+    'Haze': {{ _("Haze")|tojson }},
+
+    'Snow': {{ _("Snow")|tojson }},
+
+    'N/A': {{ _("N/A")|tojson }}
+
+};
+
+</script>
+
+
+<!-- SOCKET.IO -->
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+
+<script>
+
+/* =========================================================
+   1. NOTIFICATION BADGE
+   ========================================================= */
+
+(function () {
+
+    const badge = document.getElementById('notifBadge');
+
+    if (!badge) return;
+
+
+    function applyCount(n) {
+
+        n = Number(n) || 0;
+
+        if (n > 0) {
+
+            badge.textContent =
+                n > 99 ? '99+' : String(n);
+
+            badge.setAttribute(
+                'data-count',
+                String(n)
+            );
+
+            badge.style.display = 'flex';
+
+        } else {
+
+            badge.textContent = '0';
+
+            badge.setAttribute(
+                'data-count',
+                '0'
+            );
+
+            badge.style.display = 'none';
+
+        }
+
+    }
+
+
+    function refresh() {
+
+        fetch('/api/notifications/counts', {
+
+            cache: 'no-store',
+
+            credentials: 'same-origin',
+
+            headers: {
+                'Cache-Control': 'no-cache'
+            }
+
+        })
+
+        .then(r => r.ok ? r.json() : null)
+
+        .then(d => {
+
+            if (d) {
+                applyCount(d.unread || 0);
+            }
+
+        })
+
+        .catch(() => {});
+
+    }
+
+
+    refresh();
+
+    window.addEventListener(
+        'focus',
+        refresh
+    );
+
+    window.addEventListener(
+        'pageshow',
+        refresh
+    );
+
+    document.addEventListener(
+        'visibilitychange',
+        () => {
+
+            if (!document.hidden) {
+                refresh();
+            }
+
+        }
+    );
+
+
+    setInterval(
+        refresh,
+        15000
+    );
+
+
+    if (window.io) {
+
+        try {
+
+            const s = io();
+
+
+            s.on(
+                'new_notification',
+                p => {
+
+                    if (
+                        p &&
+                        typeof p.unread === 'number'
+                    ) {
+
+                        applyCount(p.unread);
+
+                    } else {
+
+                        refresh();
+
+                    }
+
+                }
+            );
+
+
+            s.on(
+                'notification_read',
+                p => {
+
+                    if (
+                        p &&
+                        typeof p.unread === 'number'
+                    ) {
+
+                        applyCount(p.unread);
+
+                    } else {
+
+                        refresh();
+
+                    }
+
+                }
+            );
+
+
+            s.on(
+                'notification_deleted',
+                p => {
+
+                    if (
+                        p &&
+                        typeof p.unread === 'number'
+                    ) {
+
+                        applyCount(p.unread);
+
+                    } else {
+
+                        refresh();
+
+                    }
+
+                }
+            );
+
+
+            s.on(
+                'notifications_read_all',
+                () => applyCount(0)
+            );
+
+        } catch (e) {
+
+            console.warn(
+                'Socket init failed:',
+                e
+            );
+
+        }
+
+    }
+
+
+    window.refreshNotifBadge =
+        refresh;
+
+})();
+
+
+/* =========================================================
+   2. SEARCH
+   ========================================================= */
+
+(function () {
+
+    const searchInput =
+        document.getElementById('searchInput');
+
+    const searchResults =
+        document.getElementById('searchResults');
+
+    const searchArea =
+        document.getElementById('searchArea');
+
+    const clearBtn =
+        document.getElementById('clearSearch');
+
+
+    if (!searchInput) return;
+
+
+    let debounce = null;
+
+    let lastQuery = '';
+
+    let searchAbort = null;
+
+
+    function escapeHtml(s) {
+
+        return String(s || '')
+
+            .replace(/&/g, '&amp;')
+
+            .replace(/</g, '&lt;')
+
+            .replace(/>/g, '&gt;')
+
+            .replace(/"/g, '&quot;');
+
+    }
+
+
+    function setLoading(on) {
+
+        searchArea.classList.toggle(
+            'loading',
+            !!on
+        );
+
+    }
+
+
+    function renderResults(items, query) {
+
+        searchResults.innerHTML = '';
+
+
+        if (
+            !items ||
+            items.length === 0
+        ) {
+
+            searchResults.innerHTML =
+                '<div class="search-empty">No results for "' +
+                escapeHtml(query) +
+                '"</div>';
+
+            searchResults.classList.add(
+                'show'
+            );
+
+            return;
+
+        }
+
+
+        const frag =
+            document.createDocumentFragment();
+
+
+        const label =
+            document.createElement('div');
+
+        label.className =
+            'search-section-label';
+
+        label.textContent =
+            'Results (' +
+            items.length +
+            ')';
+
+        frag.appendChild(label);
+
+
+        items.forEach(item => {
+
+            const a =
+                document.createElement('a');
+
+            a.className =
+                'search-item';
+
+            a.href =
+                item.url || '#';
+
+
+            a.innerHTML =
+
+                '<div class="search-item-icon">' +
+
+                    '<i class="fa-solid ' +
+
+                    escapeHtml(
+                        item.icon ||
+                        'fa-circle'
+                    ) +
+
+                    '"></i>' +
+
+                '</div>' +
+
+
+                '<div class="search-item-text">' +
+
+                    '<div class="search-item-title">' +
+
+                        escapeHtml(
+                            item.title
+                        ) +
+
+                    '</div>' +
+
+                    '<div class="search-item-sub">' +
+
+                        escapeHtml(
+                            item.subtitle || ''
+                        ) +
+
+                    '</div>' +
+
+                '</div>' +
+
+
+                (
+                    item.type
+
+                    ?
+
+                    '<span class="search-item-type">' +
+
+                    escapeHtml(item.type) +
+
+                    '</span>'
+
+                    :
+
+                    ''
+                );
+
+
+            frag.appendChild(a);
+
+        });
+
+
+        searchResults.appendChild(frag);
+
+        searchResults.classList.add(
+            'show'
+        );
+
+    }
+
+
+    function runSearch(q) {
+
+        lastQuery = q;
+
+
+        if (!q) {
+
+            searchResults.classList.remove(
+                'show'
+            );
+
+            setLoading(false);
+
+            return;
+
+        }
+
+
+        setLoading(true);
+
+
+        if (searchAbort) {
+            searchAbort.abort();
+        }
+
+
+        searchAbort =
+            new AbortController();
+
+
+        fetch(
+            '/api/search?q=' +
+            encodeURIComponent(q) +
+            '&_t=' +
+            Date.now(),
+            {
+                cache: 'no-store',
+                credentials: 'same-origin',
+                signal: searchAbort.signal,
+                headers: {
+                    'Accept':
+                        'application/json',
+                    'Cache-Control':
+                        'no-cache'
+                }
+            }
+        )
+
+        .then(r => {
+
+            if (!r.ok) {
+                throw new Error(
+                    'http-' + r.status
+                );
+            }
+
+            return r.json();
+
+        })
+
+        .then(data => {
+
+            if (q !== lastQuery) {
+                return;
+            }
+
+            renderResults(
+                (data && data.results) || [],
+                q
+            );
+
+        })
+
+        .catch(err => {
+
+            if (
+                err.name ===
+                'AbortError'
+            ) {
+                return;
+            }
+
+            if (
+                q !== lastQuery
+            ) {
+                return;
+            }
+
+
+            searchResults.innerHTML =
+
+                '<div class="search-empty">' +
+
+                'No results for "' +
+
+                escapeHtml(q) +
+
+                '"</div>';
+
+
+            searchResults.classList.add(
+                'show'
+            );
+
+        })
+
+        .finally(() =>
+            setLoading(false)
+        );
+
+    }
+
+
+    searchInput.addEventListener(
+        'input',
+        e => {
+
+            const v =
+                e.target.value;
+
+            const trimmed =
+                v.trim();
+
+
+            searchArea.classList.toggle(
+                'has-value',
+                !!trimmed
+            );
+
+
+            if (!trimmed) {
+
+                searchResults.classList.remove(
+                    'show'
+                );
+
+                clearTimeout(
+                    debounce
+                );
+
+                if (searchAbort) {
+                    searchAbort.abort();
+                }
+
+                return;
+
+            }
+
+
+            clearTimeout(
+                debounce
+            );
+
+
+            debounce =
+                setTimeout(
+                    () => runSearch(trimmed),
+                    120
+                );
+
+        }
+    );
+
+
+    searchInput.addEventListener(
+        'keydown',
+        e => {
+
+            if (e.key === 'Enter') {
+
+                const first =
+                    searchResults.querySelector(
+                        '.search-item'
+                    );
+
+                if (first) {
+                    window.location.href =
+                        first.href;
+                }
+
+            }
+
+
+            if (e.key === 'Escape') {
+
+                searchResults.classList.remove(
+                    'show'
+                );
+
+            }
+
+        }
+    );
+
+
+    clearBtn.addEventListener(
+        'click',
+        () => {
+
+            searchInput.value = '';
+
+            searchArea.classList.remove(
+                'has-value'
+            );
+
+            searchResults.classList.remove(
+                'show'
+            );
+
+            searchInput.focus();
+
+        }
+    );
+
+
+    document.addEventListener(
+        'click',
+        e => {
+
+            if (
+                !searchArea.contains(e.target) &&
+                !searchResults.contains(e.target)
+            ) {
+
+                searchResults.classList.remove(
+                    'show'
+                );
+
+            }
+
+        }
+    );
+
+
+    document.addEventListener(
+        'keydown',
+        e => {
+
+            if (
+                (e.ctrlKey || e.metaKey) &&
+                e.key.toLowerCase() === 'k'
+            ) {
+
+                e.preventDefault();
+
+                searchInput.focus();
+
+            }
+
+        }
+    );
+
+})();
+
+
+/* =========================================================
+   3. LIVE WEATHER
+   ========================================================= */
+
+async function fetchDashboardWeather(
+    lat,
+    lon
+) {
+
+    let url =
+        '/api/weather?';
+
+
+    /*
+       Use GPS coordinates when available.
+    */
+
+    if (
+        lat !== undefined &&
+        lat !== null &&
+        lon !== undefined &&
+        lon !== null
+    ) {
+
+        url +=
+            `lat=${encodeURIComponent(lat)}` +
+            `&lon=${encodeURIComponent(lon)}`;
+
+    }
+
+
+    try {
+
+        console.log(
+            '[AGREVO WEATHER] Request:',
+            url
+        );
+
+
+        const response =
+            await fetch(url, {
+
+                cache: 'no-store',
+
+                credentials: 'same-origin',
+
+                headers: {
+                    'Accept':
+                        'application/json',
+                    'Cache-Control':
+                        'no-cache'
+                }
+
+            });
+
+
+        if (!response.ok) {
+
+            console.error(
+                '[AGREVO WEATHER] HTTP error:',
+                response.status
+            );
+
+            return;
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        console.log(
+            '[AGREVO WEATHER] Response:',
+            data
+        );
+
+
+        if (data.error) {
+
+            console.warn(
+                '[AGREVO WEATHER] API Error:',
+                data.error
+            );
+
+            return;
+
+        }
+
+
+        /* TEMPERATURE */
+
+        document.getElementById(
+            'dash-temp'
+        ).innerText =
+
+            (
+                data.temp !== undefined &&
+                data.temp !== null
+
+                    ? data.temp
+
+                    : '--'
+            ) + '°C';
+
+
+        /* CITY */
+
+        document.getElementById(
+            'dash-loc'
+        ).innerText =
+
+            data.city ||
+            'Unknown';
+
+
+        /* HUMIDITY */
+
+        document.getElementById(
+            'dash-humidity'
+        ).innerText =
+
+            data.humidity !== undefined &&
+            data.humidity !== null
+
+                ? data.humidity
+
+                : '--';
+
+
+        /* WIND */
+
+        document.getElementById(
+            'dash-wind'
+        ).innerText =
+
+            data.wind !== undefined &&
+            data.wind !== null
+
+                ? data.wind
+
+                : '--';
+
+
+        /* =================================================
+           WEATHER DESCRIPTION
+           =================================================
+
+           Priority:
+
+           1. description
+           2. condition
+           3. N/A
+
+           Example:
+
+           condition = Clouds
+           description = overcast clouds
+
+           Dashboard shows:
+
+           Overcast Clouds
+        */
+
+        const condition =
+            data.description ||
+            data.condition ||
+            'N/A';
+
+
+        const condText =
+            String(condition)
+                .replace(
+                    /\b\w/g,
+                    c => c.toUpperCase()
+                );
+
+
+        document.getElementById(
+            'dash-condition'
+        ).innerText =
+            condText;
+
+
+        /* =================================================
+           WEATHER ICON
+           ================================================= */
+
+        const iconEl =
+            document.getElementById(
+                'dash-weather-icon'
+            );
+
+
+        if (iconEl) {
+
+            const cond =
+                String(
+                    data.condition ||
+                    data.description ||
+                    ''
+                ).toLowerCase();
+
+
+            let iconClass =
+                'fa-cloud-sun';
+
+            let iconColor =
+                '#f5b400';
+
+
+            if (
+                cond.includes('clear') ||
+                cond.includes('sun')
+            ) {
+
+                iconClass =
+                    'fa-sun';
+
+                iconColor =
+                    '#f5b400';
+
+            }
+
+            else if (
+                cond.includes('cloud') ||
+                cond.includes('overcast')
+            ) {
+
+                iconClass =
+                    'fa-cloud';
+
+                iconColor =
+                    '#8b9a93';
+
+            }
+
+            else if (
+                cond.includes('rain') ||
+                cond.includes('drizzle')
+            ) {
+
+                iconClass =
+                    'fa-cloud-rain';
+
+                iconColor =
+                    '#0284c7';
+
+            }
+
+            else if (
+                cond.includes('thunder')
+            ) {
+
+                iconClass =
+                    'fa-cloud-bolt';
+
+                iconColor =
+                    '#7c3aed';
+
+            }
+
+            else if (
+                cond.includes('mist') ||
+                cond.includes('fog') ||
+                cond.includes('haze')
+            ) {
+
+                iconClass =
+                    'fa-smog';
+
+                iconColor =
+                    '#8b9a93';
+
+            }
+
+            else if (
+                cond.includes('snow')
+            ) {
+
+                iconClass =
+                    'fa-snowflake';
+
+                iconColor =
+                    '#0284c7';
+
+            }
+
+
+            iconEl.innerHTML =
+                `<i class="fa-solid ${iconClass}"></i>`;
+
+
+            iconEl.style.color =
+                iconColor;
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(
+            '[AGREVO WEATHER] Error:',
+            error
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   4. GET USER GPS LOCATION
+   ========================================================= */
+
+function getLocationAndFetch() {
+
+    if (!navigator.geolocation) {
+
+        console.warn(
+            '[AGREVO WEATHER] Geolocation not supported.'
+        );
+
+        /*
+           Let backend use saved user location.
+        */
+
+        fetchDashboardWeather();
+
+        return;
+
+    }
+
+
+    navigator.geolocation.getCurrentPosition(
+
+        position => {
+
+            const lat =
+                position.coords.latitude;
+
+            const lon =
+                position.coords.longitude;
+
+
+            console.log(
+                '[AGREVO WEATHER] GPS:',
+                lat,
+                lon
+            );
+
+
+            fetchDashboardWeather(
+                lat,
+                lon
+            );
+
+        },
+
+
+        error => {
+
+            console.warn(
+                '[AGREVO WEATHER] GPS unavailable:',
+                error.message
+            );
+
+
+            /*
+               If GPS is denied/unavailable,
+               call API without coordinates.
+               Backend can use the user's saved location.
+            */
+
+            fetchDashboardWeather();
+
+        },
+
+
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 300000
+        }
+
+    );
+
+}
+
+
+/* =========================================================
+   5. AGRICULTURE ASSISTANT
+   ========================================================= */
+
+function askAssistant(question) {
+
+    sessionStorage.setItem(
+        'assistant_question',
+        question
+    );
+
+    window.location.href =
+        "{{ url_for('assistant') }}";
+
+}
+
+
+/* =========================================================
+   6. START DASHBOARD
+   ========================================================= */
+
+document.addEventListener(
+    'DOMContentLoaded',
+    () => {
+
+        getLocationAndFetch();
+
+    }
+);
+
+</script>
+
+</body>
+</html>

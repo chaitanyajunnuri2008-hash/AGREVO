@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Government Schemes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #0f3d2e;
+            --primary-green-2: #14523c;
+            --light-green: #22a06b;
+            --accent-green: #d1f0dd;
+            --bg-light: #f5f7f6;
+            --white: #ffffff;
+            --text-dark: #1a2b23;
+            --text-mid: #4a5a52;
+            --text-light: #8b9a93;
+            --border-color: #e8eeea;
+            --sidebar-width: 240px;
+            --card-radius: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 46, 0.06);
+            --shadow-md: 0 4px 16px rgba(15, 61, 46, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--bg-light); color: var(--text-dark); overflow-x: hidden; }
+
+        /* ============ SIDEBAR ============ */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0d3527 0%, #0a2b20 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 12px 24px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .sidebar-logo i {
+            width: 38px; height: 38px;
+            background: var(--light-green);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .sidebar-menu { padding: 0 12px; flex: 1; overflow-y: auto; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            color: #d9e6df;
+            text-decoration: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+            position: relative;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .nav-item.active { background: var(--light-green); color: #fff; font-weight: 600; }
+        .nav-item i { margin-right: 14px; width: 18px; font-size: 15px; }
+
+        .nav-badge {
+            margin-left: auto;
+            background: #ef4444;
+            color: #fff;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .sidebar-bottom {
+            padding: 12px 12px 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            margin-top: 12px;
+        }
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            color: #ffb3b3;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .logout-btn:hover { background: rgba(255,100,100,0.1); }
+        .logout-btn i { margin-right: 14px; width: 18px; }
+
+        /* ============ MAIN ============ */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .page-header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-header-title i {
+            color: var(--light-green);
+            background: var(--accent-green);
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .page-header-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+        .page-header-title p {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        /* ============ FLASH ============ */
+        .flash {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .flash.success { background: #dcfce7; color: #166534;
+                         border-left: 4px solid #22a06b; }
+        .flash.danger  { background: #fee2e2; color: #991b1b;
+                         border-left: 4px solid #ef4444; }
+        .flash.info    { background: #dbeafe; color: #1e40af;
+                         border-left: 4px solid #3b82f6; }
+
+        /* ============ SEARCH ============ */
+        .search-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 18px;
+        }
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .search-bar input {
+            flex: 1;
+            min-width: 240px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            transition: 0.2s;
+        }
+        .search-bar input::placeholder { color: var(--text-light); }
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--light-green);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(34,160,107,0.12);
+        }
+        .search-bar button {
+            padding: 12px 24px;
+            border: none;
+            background: var(--primary-green);
+            color: #fff;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .search-bar button:hover {
+            background: var(--light-green);
+            transform: translateY(-1px);
+        }
+
+        /* ============ CATEGORY CHIPS ============ */
+        .chips {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .chip {
+            padding: 8px 16px;
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-mid);
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .chip:hover {
+            border-color: var(--light-green);
+            color: var(--primary-green);
+            background: #f0faf5;
+        }
+        .chip.active {
+            background: var(--primary-green);
+            color: #fff;
+            border-color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        /* ============ SCHEME CARDS ============ */
+        .schemes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+        }
+        .scheme-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .scheme-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            background: var(--light-green);
+        }
+        .scheme-card.featured::before {
+            background: linear-gradient(180deg, #f59e0b, #d97706);
+        }
+        .scheme-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: #c5e5d3;
+        }
+
+        .scheme-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .scheme-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e8f5ee 0%, #d1f0dd 100%);
+            color: var(--primary-green);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .scheme-card.featured .scheme-icon {
+            background: linear-gradient(135deg, #fff8e6 0%, #fef3c7 100%);
+            color: #b45309;
+        }
+
+        .scheme-head-text { flex: 1; min-width: 0; }
+        .scheme-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+        .scheme-cat {
+            display: inline-block;
+            font-size: 10.5px;
+            text-transform: uppercase;
+            color: var(--light-green);
+            letter-spacing: 0.6px;
+            font-weight: 700;
+            background: #e8f5ee;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+        .scheme-card.featured .scheme-cat {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .scheme-desc {
+            font-size: 13px;
+            color: var(--text-mid);
+            line-height: 1.65;
+            margin-bottom: 14px;
+            flex: 1;
+        }
+
+        .scheme-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 18px;
+            font-size: 12.5px;
+            color: var(--text-mid);
+            padding: 12px 14px;
+            background: #fafcfb;
+            border-radius: 10px;
+            border: 1px solid #f0f5f2;
+        }
+        .scheme-meta .row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.5;
+        }
+        .scheme-meta i {
+            color: var(--light-green);
+            width: 14px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* Deadline badges */
+        .deadline-badge {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 8px;
+            margin-left: 4px;
+            letter-spacing: 0.3px;
+        }
+        .deadline-open    { background: #dcfce7; color: #166534; }
+        .deadline-last    { background: #fef3c7; color: #92400e; }
+        .deadline-closed  { background: #fee2e2; color: #991b1b; }
+
+        .scheme-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+        .btn {
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex: 1;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--primary-green);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--light-green);
+            transform: translateY(-1px);
+        }
+        .btn-ghost {
+            background: var(--white);
+            color: var(--primary-green);
+            border: 1px solid var(--border-color);
+        }
+        .btn-ghost:hover {
+            background: var(--accent-green);
+            border-color: var(--light-green);
+        }
+
+        /* ============ EMPTY STATE ============ */
+        .empty-state {
+            text-align: center;
+            padding: 70px 20px;
+            color: var(--text-light);
+            grid-column: 1 / -1;
+            background: var(--white);
+            border: 1px dashed var(--border-color);
+            border-radius: var(--card-radius);
+        }
+        .empty-state i {
+            font-size: 56px;
+            color: #d1f0dd;
+            margin-bottom: 16px;
+            display: block;
+        }
+        .empty-state p {
+            font-size: 14px;
+            margin-top: 6px;
+        }
+        .empty-state a {
+            color: var(--light-green);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .empty-state a:hover { text-decoration: underline; }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 900px) {
+            .schemes-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 62px; }
+            .sidebar-logo span,
+            .nav-item span,
+            .logout-btn span { display: none; }
+            .nav-badge { display: none; }
+            .sidebar-logo { padding: 12px; justify-content: center; }
+            .nav-item, .logout-btn { justify-content: center; padding: 12px; }
+            .nav-item i, .logout-btn i { margin-right: 0; }
+            .main-content { margin-left: 62px; padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <i class="fa-solid fa-leaf"></i>
+        <span>AGREVO</span>
+    </div>
+    <div class="sidebar-menu">
+        <a class="nav-item" href="{{ url_for('dashboard') }}">
+            <i class="fa-solid fa-house"></i> <span>Dashboard</span>
+        </a>
+        <a class="nav-item" href="{{ url_for('crop_recommendation') }}">
+            <i class="fa-solid fa-seedling"></i> <span>Crop Recommendation</span>
+        </a>
+        <a class="nav-item" href="{{ url_for('crop_health_assistant') }}">
+            <i class="fa-solid fa-robot"></i> <span>Crop Health Assistant</span>
+        </a>
+        <a class="nav-item" href="{{ url_for('marketplace') }}">
+            <i class="fa-solid fa-store"></i> <span>Marketplace</span>
+        </a>
+        <a class="nav-item" href="{{ url_for('settings') }}">
+            <i class="fa-solid fa-gear"></i> <span>Settings</span>
+        </a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="page-header">
+        <div class="page-header-title">
+            <i class="fa-solid fa-file-invoice"></i>
+            <div>
+                <h1>Government Schemes</h1>
+                <p>Explore schemes, subsidies, and support programs available for farmers.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-card">
+        <form method="GET" action="{{ url_for('government_schemes') }}" class="search-bar">
+            <input type="text" name="q" value="{{ current_q }}"
+                   placeholder="Search schemes by title, description, or eligibility...">
+            {% if current_category %}
+            <input type="hidden" name="category" value="{{ current_category }}">
+            {% endif %}
+            <button type="submit">
+                <i class="fa-solid fa-magnifying-glass"></i> Search
+            </button>
+        </form>
+    </div>
+
+    <!-- Category chips -->
+    {% if categories %}
+    <div class="chips">
+        <a class="chip {% if not current_category %}active{% endif %}"
+           href="{{ url_for('government_schemes', q=current_q) if current_q else url_for('government_schemes') }}">
+            All
+        </a>
+        {% for cat in categories %}
+        <a class="chip {% if current_category == cat %}active{% endif %}"
+           href="{{ url_for('government_schemes', category=cat, q=current_q) }}">
+            {{ cat }}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Scheme cards -->
+    {% if schemes %}
+    <div class="schemes-grid">
+        {% for scheme in schemes %}
+        <div class="scheme-card {% if scheme.is_featured %}featured{% endif %}">
+
+            <div class="scheme-head">
+                <div class="scheme-icon">
+                    <i class="fa-solid {{ scheme.icon or 'fa-file-invoice' }}"></i>
+                </div>
+                <div class="scheme-head-text">
+                    <div class="scheme-title">
+                        {{ scheme.title }}
+                        {% if scheme.is_featured %}
+                        <span style="color:#f59e0b; font-size:13px;"
+                              title="Featured">★</span>
+                        {% endif %}
+                    </div>
+                    <div class="scheme-cat">{{ scheme.category or 'General' }}</div>
+                </div>
+            </div>
+
+            <div class="scheme-desc">
+                {% if scheme.description %}
+                    {{ scheme.description[:180] }}{% if scheme.description|length > 180 %}...{% endif %}
+                {% else %}
+                    No description available.
+                {% endif %}
+            </div>
+
+            <div class="scheme-meta">
+                {% if scheme.benefit_amount %}
+                <div class="row">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                    <span><b>{{ scheme.benefit_amount }}</b></span>
+                </div>
+                {% endif %}
+
+                {% if scheme.eligibility %}
+                <div class="row">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span>{{ scheme.eligibility[:80] }}{% if scheme.eligibility|length > 80 %}...{% endif %}</span>
+                </div>
+                {% endif %}
+
+                {% if scheme.deadline %}
+                <div class="row">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>
+                        Deadline: <b>{{ scheme.deadline|format_date }}</b>
+                        {% set dl = scheme.deadline|days_left %}
+                        {% if dl is not none %}
+                            {% if dl > 0 %}
+                                <span class="deadline-badge deadline-open">{{ dl }} days left</span>
+                            {% elif dl == 0 %}
+                                <span class="deadline-badge deadline-last">Last day!</span>
+                            {% else %}
+                                <span class="deadline-badge deadline-closed">Closed</span>
+                            {% endif %}
+                        {% endif %}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="scheme-actions">
+                <a class="btn btn-ghost"
+                   href="{{ url_for('scheme_detail', scheme_id=scheme.id) }}">
+                    <i class="fa-solid fa-circle-info"></i> Details
+                </a>
+                {% if scheme.apply_link %}
+                <a class="btn btn-primary" href="{{ scheme.apply_link }}"
+                   target="_blank" rel="noopener">
+                    Apply <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-file-circle-question"></i>
+        <p>No schemes found{% if current_q %} for "{{ current_q }}"{% endif %}.</p>
+        {% if current_q or current_category %}
+        <p style="margin-top:10px;">
+            <a href="{{ url_for('government_schemes') }}">
+                Clear filters →
+            </a>
+        </p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

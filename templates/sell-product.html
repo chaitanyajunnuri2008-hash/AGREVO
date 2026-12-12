@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Sell Product</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #0f3d2e;
+            --primary-green-2: #14523c;
+            --light-green: #22a06b;
+            --accent-green: #d1f0dd;
+            --bg-light: #f5f7f6;
+            --white: #ffffff;
+            --text-dark: #1a2b23;
+            --text-mid: #4a5a52;
+            --text-light: #8b9a93;
+            --border-color: #e8eeea;
+            --sidebar-width: 240px;
+            --card-radius: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 46, 0.06);
+            --shadow-md: 0 4px 16px rgba(15, 61, 46, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); overflow: hidden; }
+
+        /* ============ SIDEBAR (matches dashboard) ============ */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0d3527 0%, #0a2b20 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 12px 24px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 16px;
+        }
+        .sidebar-logo-icon {
+            width: 38px; height: 38px;
+            background: var(--light-green);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            color: #fff;
+        }
+        .sidebar-logo-text { line-height: 1.1; }
+        .sidebar-logo-title { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+        .sidebar-logo-sub { font-size: 10px; color: #8bc5a8; margin-top: 2px; }
+
+        .sidebar-menu { padding: 0 12px; flex: 1; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            color: #d9e6df;
+            text-decoration: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .nav-item.active { background: var(--light-green); color: #fff; font-weight: 600; }
+        .nav-item i { margin-right: 14px; width: 18px; font-size: 15px; }
+
+        .sidebar-footer {
+            padding: 12px 24px 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            margin-top: 12px;
+            font-size: 11px;
+            color: #6b9682;
+            line-height: 1.6;
+        }
+        .sidebar-footer strong { color: #a8cbb8; display: block; margin-bottom: 4px; }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin: 0 12px;
+            color: #ffb3b3;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .logout-btn:hover { background: rgba(255,100,100,0.1); }
+        .logout-btn i { margin-right: 14px; width: 18px; }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            height: 100vh;
+            overflow-y: auto;
+            background-color: var(--bg-light);
+            padding: 24px;
+        }
+
+        /* ============ SELL PRODUCT CARD ============ */
+        .sell-card {
+            background: var(--white);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow-sm);
+            padding: 25px;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--primary-green);
+        }
+        .page-title i {
+            color: var(--light-green);
+            background: var(--accent-green);
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-mid);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-dark);
+            background-color: var(--bg-light);
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            border-color: var(--light-green);
+            background-color: var(--white);
+            box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.1);
+        }
+
+        .form-field textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        /* ============ UPLOAD BOX WITH PREVIEW ============ */
+        .upload-wrapper {
+            position: relative;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            background: var(--bg-light);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 180px;
+        }
+
+        .upload-wrapper:hover {
+            border-color: var(--light-green);
+            background: #f0faf5;
+        }
+
+        .upload-wrapper.has-preview {
+            border-style: solid;
+            border-color: var(--light-green);
+            background: white;
+            padding: 10px;
+        }
+
+        .plus-icon {
+            width: 55px;
+            height: 55px;
+            border: 2px solid var(--primary-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-green);
+            font-size: 24px;
+            font-weight: 300;
+            transition: 0.2s ease;
+            background: white;
+        }
+
+        .upload-wrapper:hover .plus-icon {
+            background: var(--primary-green);
+            border-color: var(--primary-green);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .upload-text {
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .upload-text span {
+            font-weight: 700;
+            color: var(--light-green);
+        }
+
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .preview-container {
+            width: 100%;
+            display: none;
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .preview-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 38, 38, 0.9);
+            color: white;
+            border: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn:hover { background: #dc2626; }
+
+        /* Action Button */
+        .btn-publish {
+            width: 100%;
+            padding: 13px;
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-publish:hover {
+            background-color: var(--light-green);
+            transform: translateY(-1px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { width: 62px; }
+            .sidebar-logo-text, .nav-item span, .logout-btn span, .sidebar-footer { display: none; }
+            .sidebar-logo { padding: 12px; justify-content: center; }
+            .main-content { margin-left: 62px; padding: 16px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ SIDEBAR (matches dashboard) ============ -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <div class="sidebar-logo-text">
+                <div class="sidebar-logo-title">AGREVO</div>
+                <div class="sidebar-logo-sub">Better Farming, Brighter Future</div>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <a class="nav-item" href="{{ url_for('dashboard') }}">
+                <i class="fa-solid fa-house"></i> <span>Dashboard</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('crop_recommendation') }}">
+                <i class="fa-solid fa-seedling"></i> <span>Crop Recommendation</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('crop_health_assistant') }}">
+                <i class="fa-solid fa-shield-heart"></i> <span>Crop Health Assistant</span>
+            </a>
+            <a class="nav-item active" href="{{ url_for('marketplace') }}">
+                <i class="fa-solid fa-cart-shopping"></i> <span>Agricultural Marketplace</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('settings') }}">
+                <i class="fa-solid fa-gear"></i> <span>Settings</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="main-content">
+
+        <div class="sell-card">
+
+            <!-- Page Title -->
+            <div class="page-title">
+                <i class="fa-solid fa-seedling"></i> Sell Product
+            </div>
+
+            <!-- Form -->
+            <form method="POST" action="{{ url_for('sell_product') }}" enctype="multipart/form-data">
+                <div class="form-grid">
+
+                    <!-- Left Column -->
+                    <div>
+                        <div class="form-field" style="margin-bottom: 18px;">
+                            <label>Product Name</label>
+                            <input type="text" name="product_name" placeholder="Enter product name" required>
+                        </div>
+
+                        <div class="form-field" style="margin-bottom: 18px;">
+                            <label>Quantity Unit</label>
+                            <select name="quantity_unit" required>
+                                <option value="">[Select Unit]</option>
+                                <option value="kg">Kilograms (kg)</option>
+                                <option value="quintal">Quintal (q)</option>
+                                <option value="ton">Ton (t)</option>
+                                <option value="gram">Grams (g)</option>
+                                <option value="litre">Litre (L)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field" style="margin-bottom: 18px;">
+                            <label>Quantity Amount</label>
+                            <input type="number" name="quantity" placeholder="Enter quantity amount" step="0.01" required>
+                        </div>
+
+                        <div class="form-field" style="margin-bottom: 18px;">
+                            <label>Price per kg (₹)</label>
+                            <input type="number" name="price" placeholder="Enter price" step="0.01" required>
+                        </div>
+
+                        <div class="form-field" style="margin-bottom: 18px;">
+                            <label>Location</label>
+                            <input type="text" name="location" placeholder="Enter location">
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div>
+                        <div class="form-field" style="margin-bottom: 18px;">
+                            <label>Category</label>
+                            <select name="category" required>
+                                <option value="">[Select category]</option>
+                                <option value="Fruits">Fruits</option>
+                                <option value="Vegetables">Vegetables</option>
+                                <option value="Grains">Grains</option>
+                                <option value="Pulses">Pulses</option>
+                                <option value="Dairy">Dairy</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field" style="margin-bottom: 18px;">
+                            <label>Description</label>
+                            <textarea name="description" placeholder="Enter product description"></textarea>
+                        </div>
+
+                        <!-- Upload Box with Live Preview -->
+                        <div class="form-field" style="margin-bottom: 18px;">
+                            <label>Product Image</label>
+                            <div class="upload-wrapper" id="upload-wrapper">
+                                <div class="plus-icon" id="plus-icon">
+                                    <i class="fa-solid fa-plus"></i>
+                                </div>
+                                <div class="upload-text" id="upload-text">
+                                    <span>Click to Upload</span> or drag and drop
+                                    <br>PNG, JPG up to 10MB
+                                </div>
+                                <div class="preview-container" id="preview-container">
+                                    <img src="" alt="Preview" class="preview-img" id="preview-img">
+                                    <button type="button" class="remove-btn" onclick="removeImage()">×</button>
+                                </div>
+                                <input type="file" name="image" accept="image/*"
+                                       class="file-input" id="file-input"
+                                       onchange="previewImage(event)">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button class="btn-publish" type="submit">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Publish Product
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- ============ JAVASCRIPT FOR IMAGE PREVIEW ============ -->
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const uploadWrapper = document.getElementById('upload-wrapper');
+        const plusIcon = document.getElementById('plus-icon');
+        const uploadText = document.getElementById('upload-text');
+        const previewContainer = document.getElementById('preview-container');
+        const previewImg = document.getElementById('preview-img');
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewContainer.style.display = 'block';
+
+                    plusIcon.style.display = 'none';
+                    uploadText.style.display = 'none';
+                    uploadWrapper.classList.add('has-preview');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            fileInput.value = '';
+            previewContainer.style.display = 'none';
+            previewImg.src = '';
+            plusIcon.style.display = 'flex';
+            uploadText.style.display = 'block';
+            uploadWrapper.classList.remove('has-preview');
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Crop Health Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #0f3d2e;
+            --primary-green-2: #14523c;
+            --light-green: #22a06b;
+            --accent-green: #d1f0dd;
+            --bg-light: #f5f7f6;
+            --white: #ffffff;
+            --text-dark: #1a2b23;
+            --text-mid: #4a5a52;
+            --text-light: #8b9a93;
+            --border-color: #e8eeea;
+            --sidebar-width: 240px;
+            --card-radius: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 46, 0.06);
+            --shadow-md: 0 4px 16px rgba(15, 61, 46, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); overflow: auto; }
+
+        /* ============ SIDEBAR (matches dashboard) ============ */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0d3527 0%, #0a2b20 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 12px 24px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 16px;
+        }
+        .sidebar-logo-icon {
+            width: 38px; height: 38px;
+            background: var(--light-green);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            color: #fff;
+        }
+        .sidebar-logo-text { line-height: 1.1; }
+        .sidebar-logo-title { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+        .sidebar-logo-sub { font-size: 10px; color: #8bc5a8; margin-top: 2px; }
+
+        .sidebar-menu { padding: 0 12px; flex: 1; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            color: #d9e6df;
+            text-decoration: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .nav-item.active { background: var(--light-green); color: #fff; font-weight: 600; }
+        .nav-item i { margin-right: 14px; width: 18px; font-size: 15px; }
+
+        .sidebar-footer {
+            padding: 12px 24px 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            margin-top: 12px;
+            font-size: 11px;
+            color: #6b9682;
+            line-height: 1.6;
+        }
+        .sidebar-footer strong { color: #a8cbb8; display: block; margin-bottom: 4px; }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin: 0 12px;
+            color: #ffb3b3;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .logout-btn:hover { background: rgba(255,100,100,0.1); }
+        .logout-btn i { margin-right: 14px; width: 18px; }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            height: 100vh;
+            overflow-y: auto;
+            background-color: var(--bg-light);
+            padding: 24px;
+        }
+
+        /* ============ LAYOUT ============ */
+        .assistant-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow-sm);
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--primary-green);
+        }
+        .page-title i {
+            color: var(--light-green);
+            background: var(--accent-green);
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+        }
+
+        /* ============ LEFT CARD: UPLOAD ============ */
+        .upload-section-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--primary-green);
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-light);
+            min-height: 200px;
+            justify-content: center;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--light-green);
+            background-color: #f0faf5;
+        }
+
+        .upload-zone.has-preview {
+            border-style: solid;
+            border-color: var(--light-green);
+            background: white;
+            padding: 10px;
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            color: var(--light-green);
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .file-input-real {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+        }
+
+        .preview-container {
+            width: 100%;
+            display: none;
+            position: relative;
+        }
+
+        .preview-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 38, 38, 0.9);
+            color: white;
+            border: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .remove-btn:hover { background: #dc2626; }
+
+        /* Form field */
+        .form-field { margin-bottom: 15px; }
+        .form-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-mid);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .form-field select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-light);
+            font-size: 14px;
+            color: var(--text-dark);
+            outline: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .form-field select:focus {
+            border-color: var(--light-green);
+            background-color: var(--white);
+            box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.1);
+        }
+
+        .btn-analyze {
+            width: 100%;
+            padding: 13px;
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-analyze:hover {
+            background-color: var(--light-green);
+            transform: translateY(-1px);
+        }
+
+        /* ============ RIGHT CARD: RESULT ============ */
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .result-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-green);
+            display: flex;
+            align-items: center;
+        }
+        .result-header h3 i {
+            color: var(--light-green);
+            background: var(--accent-green);
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .result-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #e8f5ee 0%, #d1f0dd 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light-green);
+            font-size: 14px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .disease-box {
+            background-color: var(--bg-light);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .disease-name, .confidence {
+            font-size: 13px;
+            color: var(--text-dark);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .disease-placeholder, .confidence-placeholder {
+            font-weight: 700;
+            color: var(--light-green);
+        }
+
+        .result-section {
+            margin-bottom: 18px;
+        }
+
+        .result-section h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-section p {
+            font-size: 13px;
+            color: var(--text-mid);
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .assistant-wrapper { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 62px; }
+            .sidebar-logo-text, .nav-item span, .logout-btn span, .sidebar-footer { display: none; }
+            .sidebar-logo { padding: 12px; justify-content: center; }
+            .main-content { margin-left: 62px; padding: 16px; }
+            .card { padding: 18px; }
+            .disease-box { flex-direction: column; align-items: flex-start; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ SIDEBAR (matches dashboard) ============ -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <div class="sidebar-logo-text">
+                <div class="sidebar-logo-title">AGREVO</div>
+                <div class="sidebar-logo-sub">Better Farming, Brighter Future</div>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <a class="nav-item" href="{{ url_for('dashboard') }}">
+                <i class="fa-solid fa-house"></i> <span>Dashboard</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('crop_recommendation') }}">
+                <i class="fa-solid fa-seedling"></i> <span>Crop Recommendation</span>
+            </a>
+            <a class="nav-item active" href="{{ url_for('crop_health_assistant') }}">
+                <i class="fa-solid fa-shield-heart"></i> <span>Crop Health Assistant</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('marketplace') }}">
+                <i class="fa-solid fa-cart-shopping"></i> <span>Agricultural Marketplace</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('settings') }}">
+                <i class="fa-solid fa-gear"></i> <span>Settings</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="main-content">
+
+        <div class="assistant-wrapper">
+
+            <!-- LEFT CARD -->
+            <div class="card">
+                <div class="page-title">
+                    <i class="fa-solid fa-shield-heart"></i> Crop Health Assistant
+                </div>
+
+                <div class="upload-section-title">Upload Crop Leaf Image</div>
+
+                <form method="POST" action="{{ url_for('crop_health_assistant') }}" enctype="multipart/form-data">
+
+                    <!-- Real Upload Zone with Preview -->
+                    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('leafImage').click()">
+                        <div id="uploadPlaceholder">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-text">
+                                Click to upload or drag and drop<br>
+                                Supports JPG, PNG (Max 10 MB)
+                            </div>
+                        </div>
+
+                        <div class="preview-container" id="previewContainer">
+                            <img src="" alt="Preview" class="preview-img" id="previewImg">
+                            <button type="button" class="remove-btn" onclick="removeImage(event)">×</button>
+                        </div>
+
+                        <input type="file" name="leaf_image" id="leafImage" accept="image/*"
+                               class="file-input-real" required onchange="previewImage(event)">
+                    </div>
+
+                    <!-- Crop Dropdown -->
+                    <div class="form-field">
+                        <label>Select Crop</label>
+                        <select name="crop_name" required>
+                            <option value="">[Select Crop]</option>
+                            <option value="Tomato">Tomato</option>
+                            <option value="Potato">Potato</option>
+                            <option value="Rice">Rice</option>
+                            <option value="Wheat">Wheat</option>
+                            <option value="Groundnut">Groundnut</option>
+                            <option value="Cotton">Cotton</option>
+                        </select>
+                    </div>
+
+                    <!-- Analyze Button -->
+                    <button class="btn-analyze" type="submit">
+                        <i class="fa-solid fa-magnifying-glass"></i> Analyze Crop
+                    </button>
+                </form>
+            </div>
+
+            <!-- RIGHT CARD: ANALYSIS RESULT -->
+            <div class="card">
+
+                <div class="result-header">
+                    <h3>
+                        <i class="fa-solid fa-chart-simple"></i>
+                        Analysis Result
+                    </h3>
+                </div>
+
+                {% if result %}
+
+                    <!-- Analyzed Image -->
+                    <div class="result-image" style="height: 220px; padding: 10px;">
+                        {% if result.image_url %}
+                            <img
+                                src="{{ result.image_url }}"
+                                alt="Analyzed crop leaf"
+                                style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;"
+                            >
+                        {% else %}
+                            <span>Analyzed Image</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Crop -->
+                    <div class="result-section">
+                        <h4>
+                            <i class="fa-solid fa-seedling" style="color: var(--light-green); margin-right: 6px;"></i>
+                            Crop
+                        </h4>
+                        <p style="font-weight: 600; color: var(--text-dark);">
+                            {{ result.crop_name }}
+                        </p>
+                    </div>
+
+                    <!-- Disease & Confidence -->
+                    <div class="disease-box">
+                        <div class="disease-name">
+                            <span style="color: var(--text-light);">Disease:</span>
+                            <span style="font-weight: 700; color: var(--light-green);">
+                                {{ result.disease_name }}
+                            </span>
+                        </div>
+
+                        <div class="confidence">
+                            <span style="color: var(--text-light);">Confidence:</span>
+                            <span style="font-weight: 700; color: var(--light-green);">
+                                {{ result.confidence }}%
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Confidence Bar -->
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; color: var(--text-light);">
+                            <span>Model Confidence</span>
+                            <span>{{ result.confidence }}%</span>
+                        </div>
+                        <div style="width: 100%; height: 8px; background: #e8eeea; border-radius: 10px; overflow: hidden;">
+                            <div style="width: {{ result.confidence }}%; height: 100%; background: linear-gradient(90deg, #22a06b, #16a34a); border-radius: 10px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Disease Information -->
+                    <div class="result-section">
+                        <h4>
+                            <i class="fa-solid fa-circle-info" style="color: var(--light-green); margin-right: 6px;"></i>
+                            Disease Information
+                        </h4>
+                        <p>{{ result.description }}</p>
+                    </div>
+
+                    <!-- Symptoms -->
+                    {% if result.symptoms %}
+                    <div class="result-section">
+                        <h4>
+                            <i class="fa-solid fa-magnifying-glass" style="color: var(--light-green); margin-right: 6px;"></i>
+                            Common Symptoms
+                        </h4>
+                        <p>{{ result.symptoms }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Nutrient / Fertilizer Guidance -->
+                    <div class="result-section">
+                        <h4>
+                            <i class="fa-solid fa-flask" style="color: var(--light-green); margin-right: 6px;"></i>
+                            Nutrient / Fertilizer Guidance
+                        </h4>
+                        <p>{{ result.nutrient_guidance }}</p>
+                    </div>
+
+                    <!-- Prevention -->
+                    <div class="result-section">
+                        <h4>
+                            <i class="fa-solid fa-shield-heart" style="color: var(--light-green); margin-right: 6px;"></i>
+                            Prevention & Care
+                        </h4>
+                        <p>{{ result.prevention }}</p>
+                    </div>
+
+                    <!-- Disclaimer -->
+                    <div style="margin-top: 20px; padding: 12px; background: #fff8e1; border-left: 4px solid #f9a825; border-radius: 6px; font-size: 12px; line-height: 1.5; color: #6d5a00;">
+                        <strong>Note:</strong>
+                        This is an AI-based preliminary prediction.
+                        It should not be considered a guaranteed diagnosis.
+                        For uncertain or severe cases, consult an agricultural expert.
+                    </div>
+
+                {% else %}
+
+                    <!-- Empty State -->
+                    <div class="result-image">
+                        <i class="fa-solid fa-leaf" style="font-size: 50px; color: #22a06b; opacity: 0.4;"></i>
+                    </div>
+
+                    <div class="disease-box">
+                        <div class="disease-name">
+                            <span style="color: var(--text-light);">Disease:</span>
+                            <span class="disease-placeholder">[Disease Name]</span>
+                        </div>
+                        <div class="confidence">
+                            <span style="color: var(--text-light);">Confidence:</span>
+                            <span class="confidence-placeholder">[--]%</span>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h4>Disease Information</h4>
+                        <p>
+                            Upload a crop leaf image and click
+                            <strong>Analyze Crop</strong> to see the result.
+                        </p>
+                    </div>
+
+                    <div class="result-section">
+                        <h4>Nutrient / Fertilizer Guidance</h4>
+                        <p>Nutrient and fertilizer guidance will appear after analysis.</p>
+                    </div>
+
+                    <div class="result-section">
+                        <h4>Prevention & Care</h4>
+                        <p>Prevention and crop care information will appear after analysis.</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ JAVASCRIPT FOR IMAGE PREVIEW ============ -->
+    <script>
+        const fileInput = document.getElementById('leafImage');
+        const uploadZone = document.getElementById('uploadZone');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImg = document.getElementById('previewImg');
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                    uploadPlaceholder.style.display = 'none';
+                    uploadZone.classList.add('has-preview');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage(event) {
+            event.stopPropagation();
+            fileInput.value = '';
+            previewContainer.style.display = 'none';
+            previewImg.src = '';
+            uploadPlaceholder.style.display = 'block';
+            uploadZone.classList.remove('has-preview');
+        }
+    </script>
+
+</body>
+</html>

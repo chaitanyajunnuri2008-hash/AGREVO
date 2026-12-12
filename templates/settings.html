@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Settings</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #0f3d2e;
+            --primary-green-2: #14523c;
+            --light-green: #22a06b;
+            --accent-green: #d1f0dd;
+            --bg-light: #f5f7f6;
+            --white: #ffffff;
+            --text-dark: #1a2b23;
+            --text-mid: #4a5a52;
+            --text-light: #8b9a93;
+            --border-color: #e8eeea;
+            --sidebar-width: 240px;
+            --card-radius: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 46, 0.06);
+            --shadow-md: 0 4px 16px rgba(15, 61, 46, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); overflow: hidden; }
+
+        /* ============ SIDEBAR (matches dashboard) ============ */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0d3527 0%, #0a2b20 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 12px 24px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 16px;
+        }
+        .sidebar-logo-icon {
+            width: 38px; height: 38px;
+            background: var(--light-green);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            color: #fff;
+        }
+        .sidebar-logo-text { line-height: 1.1; }
+        .sidebar-logo-title { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+        .sidebar-logo-sub { font-size: 10px; color: #8bc5a8; margin-top: 2px; }
+
+        .sidebar-menu { padding: 0 12px; flex: 1; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            color: #d9e6df;
+            text-decoration: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .nav-item.active { background: var(--light-green); color: #fff; font-weight: 600; }
+        .nav-item i { margin-right: 14px; width: 18px; font-size: 15px; }
+
+        .sidebar-footer {
+            padding: 12px 24px 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            margin-top: 12px;
+            font-size: 11px;
+            color: #6b9682;
+            line-height: 1.6;
+        }
+        .sidebar-footer strong { color: #a8cbb8; display: block; margin-bottom: 4px; }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin: 0 12px;
+            color: #ffb3b3;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .logout-btn:hover { background: rgba(255,100,100,0.1); }
+        .logout-btn i { margin-right: 14px; width: 18px; }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            height: 100vh;
+            overflow-y: auto;
+            background-color: var(--bg-light);
+            padding: 28px;
+        }
+
+        .settings-wrapper {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            margin-bottom: 26px;
+        }
+        .page-header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--primary-green);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .page-header h1 i {
+            color: var(--light-green);
+            background: var(--accent-green);
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .page-header p {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-left: 54px;
+        }
+
+        /* Flash Messages */
+        .alert {
+            padding: 13px 18px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        .alert-success { background: #dcfce7; color: #166534; border-left: 4px solid #22a06b; }
+        .alert-danger  { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; }
+        .alert-info    { background: #e0f2fe; color: #075985; border-left: 4px solid #0284c7; }
+
+        /* ============ SPLIT LAYOUT ============ */
+        .settings-layout {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* Left Rail — Section Nav */
+        .settings-rail {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 12px;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 28px;
+        }
+
+        .rail-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            margin-bottom: 4px;
+            color: var(--text-mid);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .rail-item:hover { background: var(--bg-light); color: var(--primary-green); }
+        .rail-item.active {
+            background: var(--accent-green);
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+        .rail-item i {
+            width: 18px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .rail-item.active i { color: var(--light-green); }
+
+        .rail-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 8px 4px;
+        }
+
+        .rail-item.danger { color: #dc2626; }
+        .rail-item.danger:hover { background: #fee2e2; }
+
+        /* Right Panel — Content */
+        .settings-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-section {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .panel-header-icon {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+            color: #fff;
+        }
+        .panel-header-icon.green  { background: linear-gradient(135deg, #22a06b, #0f3d2e); }
+        .panel-header-icon.blue   { background: linear-gradient(135deg, #3b82f6, #1e40af); }
+        .panel-header-icon.orange { background: linear-gradient(135deg, #f59e0b, #b45309); }
+        .panel-header-icon.purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .panel-header-icon.red    { background: linear-gradient(135deg, #ef4444, #991b1b); }
+
+        .panel-header-text h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 2px;
+        }
+        .panel-header-text p {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .panel-body {
+            padding: 20px 22px;
+        }
+
+        /* Setting Row (label + control) */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .setting-row:first-child { padding-top: 0; }
+
+        .setting-row-label {
+            flex: 1;
+            min-width: 0;
+        }
+        .setting-row-label strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 3px;
+        }
+        .setting-row-label span {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .setting-row-control {
+            flex-shrink: 0;
+        }
+
+        /* Language Dropdown */
+        .language-select {
+            padding: 9px 34px 9px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-light);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            transition: 0.2s;
+            min-width: 160px;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2322a06b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px top 50%;
+            background-size: 10px auto;
+        }
+        .language-select:focus {
+            border-color: var(--light-green);
+            background-color: var(--white);
+            box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.1);
+        }
+
+        /* Action Button (small) */
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            background: var(--primary-green);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .action-btn:hover {
+            background: var(--light-green);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(34, 160, 107, 0.25);
+        }
+        .action-btn.outline {
+            background: var(--white);
+            color: var(--primary-green);
+            border: 1px solid var(--border-color);
+        }
+        .action-btn.outline:hover {
+            background: var(--accent-green);
+            border-color: var(--light-green);
+            color: var(--primary-green);
+            box-shadow: none;
+        }
+        .action-btn.danger {
+            background: #dc2626;
+            color: #fff;
+        }
+        .action-btn.danger:hover {
+            background: #991b1b;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+
+        /* Danger Panel */
+        .panel-section.danger-panel {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-color: #fecaca;
+        }
+        .panel-section.danger-panel .panel-header {
+            border-bottom-color: #fecaca;
+        }
+        .panel-section.danger-panel .panel-header-text h3 { color: #991b1b; }
+        .panel-section.danger-panel .panel-header-text p { color: #7f1d1d; }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .settings-layout { grid-template-columns: 1fr; }
+            .settings-rail { position: static; display: flex; flex-wrap: wrap; gap: 4px; }
+            .rail-item { flex: 1; justify-content: center; }
+            .rail-divider { display: none; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 62px; }
+            .sidebar-logo-text, .nav-item span, .logout-btn span, .sidebar-footer { display: none; }
+            .sidebar-logo { padding: 12px; justify-content: center; }
+            .main-content { margin-left: 62px; padding: 16px; }
+            .page-header h1 { font-size: 20px; }
+            .page-header p { margin-left: 0; }
+            .setting-row { flex-direction: column; align-items: stretch; gap: 10px; }
+            .setting-row-control { width: 100%; }
+            .language-select { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ SIDEBAR ============ -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <div class="sidebar-logo-text">
+                <div class="sidebar-logo-title">AGREVO</div>
+                <div class="sidebar-logo-sub">Better Farming, Brighter Future</div>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <a class="nav-item" href="{{ url_for('dashboard') }}">
+                <i class="fa-solid fa-house"></i> <span>Dashboard</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('crop_recommendation') }}">
+                <i class="fa-solid fa-seedling"></i> <span>Crop Recommendation</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('crop_health_assistant') }}">
+                <i class="fa-solid fa-shield-heart"></i> <span>Crop Health Assistant</span>
+            </a>
+            <a class="nav-item" href="{{ url_for('marketplace') }}">
+                <i class="fa-solid fa-cart-shopping"></i> <span>Agricultural Marketplace</span>
+            </a>
+            <a class="nav-item active" href="{{ url_for('settings') }}">
+                <i class="fa-solid fa-gear"></i> <span>Settings</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="main-content">
+
+        <div class="settings-wrapper">
+
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>
+                    <i class="fa-solid fa-gear"></i>
+                    Settings
+                </h1>
+                <p>Manage your account preferences and security</p>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {% if category == 'success' %}
+                                <i class="fa-solid fa-circle-check"></i>
+                            {% elif category == 'danger' %}
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                            {% else %}
+                                <i class="fa-solid fa-circle-info"></i>
+                            {% endif %}
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+           
+
+                <!-- Right Panel -->
+                <div class="settings-panel">
+
+                    <!-- General Section -->
+                    <section class="panel-section" id="general">
+                        <div class="panel-header">
+                            <div class="panel-header-icon blue">
+                                <i class="fa-solid fa-sliders"></i>
+                            </div>
+                            <div class="panel-header-text">
+                                <h3>General Preferences</h3>
+                                <p>Customize how the app looks and feels</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="setting-row">
+                                <div class="setting-row-label">
+                                    <strong>Language</strong>
+                                    <span>Choose your preferred interface language</span>
+                                </div>
+                                <div class="setting-row-control">
+                                    <form method="POST" action="{{ url_for('settings') }}">
+                                        <select class="language-select" name="language" onchange="this.form.submit()">
+                                            <option value="English" {% if user and user.language == 'English' %}selected{% endif %}>English</option>
+                                            <option value="Telugu"  {% if user and user.language == 'Telugu'  %}selected{% endif %}>తెలుగు (Telugu)</option>
+                                            <option value="Hindi"   {% if user and user.language == 'Hindi'   %}selected{% endif %}>हिंदी (Hindi)</option>
+                                        </select>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Account Section -->
+                    <section class="panel-section" id="account">
+                        <div class="panel-header">
+                            <div class="panel-header-icon green">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div class="panel-header-text">
+                                <h3>Account</h3>
+                                <p>Manage your personal details and contact info</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="setting-row">
+                                <div class="setting-row-label">
+                                    <strong>Personal Information</strong>
+                                    <span>Name, phone number, and location</span>
+                                </div>
+                                <div class="setting-row-control">
+                                    <a href="{{ url_for('profile') }}" class="action-btn outline">
+                                        <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Security Section -->
+                    <section class="panel-section" id="security">
+                        <div class="panel-header">
+                            <div class="panel-header-icon orange">
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                            <div class="panel-header-text">
+                                <h3>Security</h3>
+                                <p>Keep your account protected</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="setting-row">
+                                <div class="setting-row-label">
+                                    <strong>Password</strong>
+                                    <span>Change your account password</span>
+                                </div>
+                                <div class="setting-row-control">
+                                    <a href="{{ url_for('change_password') }}" class="action-btn outline">
+                                        <i class="fa-solid fa-key"></i> Change Password
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Notifications Section -->
+                    <section class="panel-section" id="alerts">
+                        <div class="panel-header">
+                            <div class="panel-header-icon purple">
+                                <i class="fa-solid fa-bell"></i>
+                            </div>
+                            <div class="panel-header-text">
+                                <h3>Notifications</h3>
+                                <p>View all your alerts and updates</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="setting-row">
+                                <div class="setting-row-label">
+                                    <strong>Recent Notifications</strong>
+                                    <span>See all alerts, updates, and reminders</span>
+                                </div>
+                                <div class="setting-row-control">
+                                    <a href="{{ url_for('notifications') }}" class="action-btn outline">
+                                        <i class="fa-solid fa-inbox"></i> View All
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Danger / Logout Section -->
+                    <section class="panel-section danger-panel">
+                        <div class="panel-header">
+                            <div class="panel-header-icon red">
+                                <i class="fa-solid fa-power-off"></i>
+                            </div>
+                            <div class="panel-header-text">
+                                <h3>Sign Out</h3>
+                                <p>You will need to sign in again to access your account</p>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="setting-row">
+                                <div class="setting-row-label">
+                                    <strong>Logout from AGREVO</strong>
+                                    <span>End your current session safely</span>
+                                </div>
+                                <div class="setting-row-control">
+                                    <a href="{{ url_for('logout') }}" class="action-btn danger">
+                                        <i class="fa-solid fa-power-off"></i> Logout
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ============ SMOOTH SCROLL FOR RAIL LINKS ============ -->
+    <script>
+        document.querySelectorAll('.rail-item[href^="#"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                const target = document.getElementById(targetId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.querySelectorAll('.rail-item').forEach(i => i.classList.remove('active'));
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

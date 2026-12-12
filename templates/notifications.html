@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGREVO - Notifications</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #0f3d2e;
+            --primary-green-2: #14523c;
+            --light-green: #22a06b;
+            --accent-green: #d1f0dd;
+            --bg-light: #f5f7f6;
+            --white: #ffffff;
+            --text-dark: #1a2b23;
+            --text-mid: #4a5a52;
+            --text-light: #8b9a93;
+            --border-color: #e8eeea;
+            --sidebar-width: 240px;
+            --card-radius: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 46, 0.06);
+            --shadow-md: 0 4px 16px rgba(15, 61, 46, 0.08);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box;
+            font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; }
+        body { background: var(--bg-light); color: var(--text-dark); overflow: hidden; }
+
+        /* ============ SIDEBAR ============ */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0d3527 0%, #0a2b20 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 12px 24px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .sidebar-logo i {
+            width: 38px; height: 38px;
+            background: var(--light-green);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .sidebar-menu { padding: 0 12px; flex: 1; overflow-y: auto; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            color: #d9e6df;
+            text-decoration: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .nav-item.active { background: var(--light-green); color: #fff; font-weight: 600; }
+        .nav-item i { margin-right: 14px; width: 18px; font-size: 15px; }
+
+        .sidebar-bottom {
+            padding: 12px 12px 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            margin-top: 12px;
+        }
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            color: #ffb3b3;
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .logout-btn:hover { background: rgba(255,100,100,0.1); }
+        .logout-btn i { margin-right: 14px; width: 18px; }
+
+        /* ============ MAIN ============ */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            height: 100vh;
+            overflow-y: auto;
+            background: var(--bg-light);
+            padding: 24px;
+        }
+
+        .notifications-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow-md);
+            padding: 26px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .page-title i {
+            color: var(--light-green);
+            background: var(--accent-green);
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+
+        .live-dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            margin-left: 4px;
+            background: #22a06b;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(34,160,107,.7);
+            animation: pulse 1.6s infinite;
+        }
+        @keyframes pulse {
+            0%   { box-shadow: 0 0 0 0 rgba(34,160,107,.7); }
+            70%  { box-shadow: 0 0 0 10px rgba(34,160,107,0); }
+            100% { box-shadow: 0 0 0 0 rgba(34,160,107,0); }
+        }
+
+        /* ============ ACTIONS BAR ============ */
+        .actions-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-green);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .action-btn:hover {
+            background: var(--accent-green);
+            border-color: var(--light-green);
+            transform: translateY(-1px);
+        }
+
+        /* ============ LIST ============ */
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .notification-item {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            transition: 0.25s;
+            background: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+        .notification-item.unread {
+            background: linear-gradient(135deg, #f0faf5 0%, #e6f7ee 100%);
+            border-color: #c8e6c9;
+        }
+        .notification-item.unread::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            background: var(--light-green);
+        }
+        .notification-item:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+            border-color: #c5e5d3;
+        }
+
+        .notif-icon {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            background: var(--bg-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            color: var(--text-mid);
+            flex-shrink: 0;
+        }
+        .notif-icon.weather  { background: #dbeafe; color: #1d4ed8; }
+        .notif-icon.market   { background: #ffedd5; color: #c2410c; }
+        .notif-icon.product  { background: #fce7f3; color: #be185d; }
+        .notif-icon.scheme   { background: #cffafe; color: #0e7490; }
+        .notif-icon.disease  { background: #fee2e2; color: #b91c1c; }
+        .notif-icon.crop     { background: #dcfce7; color: #15803d; }
+        .notif-icon.system   { background: #ede9fe; color: #6d28d9; }
+        .notif-icon.welcome  { background: #dcfce7; color: #15803d; }
+
+        .notif-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+        }
+        .notif-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-green);
+            line-height: 1.35;
+        }
+        .notif-desc {
+            font-size: 13px;
+            color: var(--text-mid);
+            line-height: 1.55;
+            word-wrap: break-word;
+        }
+        .notif-time {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .notif-time i { font-size: 11px; color: var(--light-green); }
+
+        .notif-actions {
+            display: flex;
+            gap: 8px;
+            color: var(--text-light);
+            font-size: 14px;
+            align-items: flex-start;
+            flex-shrink: 0;
+        }
+        .notif-actions i {
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .notif-actions i:hover {
+            color: var(--primary-green);
+            background: var(--accent-green);
+        }
+
+        /* ============ EMPTY ============ */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+        .empty-state i {
+            font-size: 56px;
+            color: #d1f0dd;
+            margin-bottom: 16px;
+            display: block;
+        }
+        .empty-state p {
+            font-size: 14px;
+            color: var(--text-mid);
+            font-weight: 500;
+        }
+
+        /* ============ TOASTS ============ */
+        #toast-container {
+            position: fixed;
+            top: 20px; right: 20px;
+            z-index: 9999;
+        }
+        .toast {
+            background: #fff;
+            border-left: 4px solid var(--light-green);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(15, 61, 46, 0.15);
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            min-width: 280px;
+            max-width: 360px;
+            animation: slideIn .35s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .sidebar { width: 62px; }
+            .sidebar-logo span,
+            .nav-item span,
+            .logout-btn span { display: none; }
+            .sidebar-logo { padding: 12px; justify-content: center; }
+            .nav-item, .logout-btn { justify-content: center; padding: 12px; }
+            .nav-item i, .logout-btn i { margin-right: 0; }
+            .main-content { margin-left: 62px; padding: 16px; }
+            .notification-item { flex-direction: column; }
+            .notif-actions { align-self: flex-end; }
+            .page-title { font-size: 17px; }
+            .page-title i { width: 36px; height: 36px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-leaf"></i>
+            <span>AGREVO</span>
+        </div>
+        <div class="sidebar-menu">
+            <a class="nav-item" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-house"></i> <span>Dashboard</span></a>
+            <a class="nav-item" href="{{ url_for('crop_recommendation') }}"><i class="fa-solid fa-seedling"></i> <span>Crop Recommendation</span></a>
+            <a class="nav-item" href="{{ url_for('crop_health_assistant') }}"><i class="fa-solid fa-robot"></i> <span>Crop Health Assistant</span></a>
+            <a class="nav-item" href="{{ url_for('marketplace') }}"><i class="fa-solid fa-store"></i> <span>Agricultural Marketplace</span></a>
+            <a class="nav-item" href="{{ url_for('settings') }}"><i class="fa-solid fa-gear"></i> <span>Settings</span></a>
+        </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+        <div class="notifications-card">
+
+            <div class="page-title">
+                <i class="fa-solid fa-bell"></i> Notifications
+                <span class="live-dot" id="liveDot" title="Real-time connected"></span>
+            </div>
+
+            <!-- Actions bar (no filter chips) -->
+            <div class="actions-bar">
+                <button class="action-btn" onclick="markAllRead()">
+                    <i class="fa-solid fa-check-double"></i> Mark all read
+                </button>
+                <a class="action-btn" href="{{ url_for('notifications') }}">
+                    <i class="fa-solid fa-rotate"></i> Refresh
+                </a>
+            </div>
+
+            <!-- List -->
+            <div class="notification-list" id="notificationList">
+                {% if notifications %}
+                    {% for notif in notifications %}
+                    <div class="notification-item {% if not notif.is_read %}unread{% endif %}"
+                         data-read="{{ 'true' if notif.is_read else 'false' }}"
+                         data-id="{{ notif.id }}"
+                         data-created="{{ notif.created_at }}">
+                        <div class="notif-icon {{ notif.category }}">
+                            <i class="fa-solid {{ notif.icon }}"></i>
+                        </div>
+                        <div class="notif-content">
+                            <div class="notif-title">{{ notif.title }}</div>
+                            <div class="notif-desc">{{ notif.message }}</div>
+                            <div class="notif-time">
+                                <i class="fa-regular fa-clock"></i>
+                                <span class="ago-text" data-created="{{ notif.created_at }}">{{ notif.time_ago }}</span>
+                            </div>
+                        </div>
+                        <div class="notif-actions">
+                            {% if not notif.is_read %}
+                            <i class="fa-solid fa-envelope" title="Mark as read"
+                               onclick="markRead({{ notif.id }}, this)"></i>
+                            {% else %}
+                            <i class="fa-solid fa-envelope-open" title="Read" style="opacity:.5;"></i>
+                            {% endif %}
+                            <i class="fa-solid fa-trash" title="Delete"
+                               onclick="deleteNotif({{ notif.id }}, this)"></i>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state" id="emptyState">
+                        <i class="fa-regular fa-bell-slash"></i>
+                        <p>No notifications yet</p>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+    <script>
+        // ============ LIVE "AGO" TICKER ============
+        function computeAgo(createdAtStr) {
+            if (!createdAtStr) return 'Recently';
+            const iso = createdAtStr.replace(' ', 'T') + 'Z';
+            const then = new Date(iso);
+            if (isNaN(then.getTime())) return 'Recently';
+            const s = Math.floor((Date.now() - then.getTime()) / 1000);
+            if (s < 60) return 'Just now';
+            if (s < 3600) { const m = Math.floor(s/60); return m===1?'1 min ago':m+' min ago'; }
+            if (s < 86400) { const h = Math.floor(s/3600); return h===1?'1 hour ago':h+' hours ago'; }
+            if (s < 604800) { const d = Math.floor(s/86400); return d===1?'1 day ago':d+' days ago'; }
+            return then.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+        }
+        function refreshAgoTexts() {
+            document.querySelectorAll('.ago-text').forEach(el => {
+                el.textContent = computeAgo(el.getAttribute('data-created'));
+            });
+        }
+        refreshAgoTexts();
+        setInterval(refreshAgoTexts, 30000);
+
+        // ============ MARK READ ============
+        function markRead(notifId, iconEl) {
+            fetch(`/api/notifications/read/${notifId}`, { method: 'POST' })
+                .then(r => {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(data => {
+                    if (!data.success) return;
+                    const item = document.querySelector(`.notification-item[data-id="${notifId}"]`);
+                    if (item) {
+                        item.classList.remove('unread');
+                        item.setAttribute('data-read', 'true');
+                        item.querySelector('.notif-actions').innerHTML =
+                            '<i class="fa-solid fa-envelope-open" title="Read" style="opacity:.5;"></i>' +
+                            '<i class="fa-solid fa-trash" title="Delete" onclick="deleteNotif(' + notifId + ', this)"></i>';
+                    }
+                })
+                .catch(err => console.error('markRead failed:', err));
+        }
+
+        // ============ MARK ALL READ ============
+        function markAllRead() {
+            fetch('/api/notifications/read-all', { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.success) return;
+                    document.querySelectorAll('.notification-item').forEach(item => {
+                        item.classList.remove('unread');
+                        item.setAttribute('data-read', 'true');
+                        const act = item.querySelector('.notif-actions');
+                        if (act) {
+                            const id = item.getAttribute('data-id');
+                            act.innerHTML =
+                                '<i class="fa-solid fa-envelope-open" title="Read" style="opacity:.5;"></i>' +
+                                '<i class="fa-solid fa-trash" title="Delete" onclick="deleteNotif(' + id + ', this)"></i>';
+                        }
+                    });
+                })
+                .catch(err => console.error('markAllRead failed:', err));
+        }
+
+        // ============ DELETE ============
+        function deleteNotif(notifId, iconEl) {
+            if (!confirm('Delete this notification?')) return;
+            fetch(`/api/notifications/delete/${notifId}`, { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.success) return;
+                    const item = document.querySelector(`.notification-item[data-id="${notifId}"]`);
+                    if (item) item.remove();
+                    if (!document.querySelector('.notification-item')) {
+                        location.reload();
+                    }
+                })
+                .catch(err => console.error('deleteNotif failed:', err));
+        }
+
+        // ============ SOCKET.IO LIVE ============
+        const socket = io();
+
+        socket.on('connect', () => {
+            const dot = document.getElementById('liveDot');
+            if (dot) dot.style.background = '#22a06b';
+        });
+        socket.on('disconnect', () => {
+            const dot = document.getElementById('liveDot');
+            if (dot) dot.style.background = '#f44336';
+        });
+
+        socket.on('new_notification', (n) => {
+            showToast(n);
+            prependNotification(n);
+        });
+
+        function prependNotification(n) {
+            const list = document.getElementById('notificationList');
+            if (!list) return;
+            const empty = document.getElementById('emptyState');
+            if (empty) empty.remove();
+
+            const item = document.createElement('div');
+            item.className = 'notification-item unread';
+            item.setAttribute('data-read', 'false');
+            item.setAttribute('data-id', n.id);
+            item.innerHTML = `
+                <div class="notif-icon ${n.category}">
+                    <i class="fa-solid ${n.icon || 'fa-bell'}"></i>
+                </div>
+                <div class="notif-content">
+                    <div class="notif-title">${escapeHtml(n.title)}</div>
+                    <div class="notif-desc">${escapeHtml(n.message)}</div>
+                    <div class="notif-time">
+                        <i class="fa-regular fa-clock"></i>
+                        <span class="ago-text" data-created="${n.created_at}">Just now</span>
+                    </div>
+                </div>
+                <div class="notif-actions">
+                    <i class="fa-solid fa-envelope" title="Mark as read" onclick="markRead(${n.id}, this)"></i>
+                    <i class="fa-solid fa-trash" title="Delete" onclick="deleteNotif(${n.id}, this)"></i>
+                </div>`;
+            list.prepend(item);
+        }
+
+        function showToast(n) {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.innerHTML = `
+                <div style="display:flex; gap:10px; align-items:flex-start;">
+                    <i class="fa-solid ${n.icon || 'fa-bell'}" style="color:#22a06b; font-size:18px; margin-top:2px;"></i>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-weight:600; font-size:14px; color:#0f3d2e;">${escapeHtml(n.title)}</div>
+                        <div style="font-size:13px; color:#4a5a52; margin-top:4px;">${escapeHtml(n.message)}</div>
+                        <div style="font-size:11px; color:#8b9a93; margin-top:6px;">Just now</div>
+                    </div>
+                    <span onclick="this.closest('.toast').remove()" style="cursor:pointer; color:#8b9a93; font-size:16px;">&times;</span>
+                </div>`;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 6000);
+        }
+
+        function escapeHtml(str) {
+            if (str == null) return '';
+            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+        }
+    </script>
+
+</body>
+</html>
